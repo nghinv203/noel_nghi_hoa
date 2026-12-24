@@ -1,0 +1,233 @@
+{
+  "schemaVersion": "uizze.visual-evidence.v1",
+  "scope": "A Christmas Garden for Hoa — round 4: pink glowing tree moved back into its own clearing",
+  "platform": "web",
+  "sources": [
+    {
+      "path": "../src/App.vue",
+      "sha256": "a3f51bfad5093e75893641b4fdda2a1b7aecb7292d88d70a7857ff7c1044dc88"
+    },
+    {
+      "path": "../src/audio/audio.ts",
+      "sha256": "a21aa25cfe4b270d08b541fbfbc5ae9e3f126e9fba644791d870cd5823342bd3"
+    },
+    {
+      "path": "../src/audio/pianoScore.ts",
+      "sha256": "c49eb8202db61effdbdf7cbbd78d39615d4bac0befd6152296c4b8c4e16d6315"
+    },
+    {
+      "path": "../src/components/FallbackStory.vue",
+      "sha256": "394f6d5a6a0a551497cc2119a55bacea65b3de13f0e629a5c50afa35e0777c4b"
+    },
+    {
+      "path": "../src/components/narrative/FinalCard.vue",
+      "sha256": "ec0ed58b1c4c9c56fa931134c6d37850cda08c3aefeaba2ef32552f95d0151d7"
+    },
+    {
+      "path": "../src/components/narrative/GiftIntro.vue",
+      "sha256": "7081b044e5273b4213507e95bc637bf103aaf9eb591e45ea5419ebce6d22d380"
+    },
+    {
+      "path": "../src/components/narrative/LoveLetter.vue",
+      "sha256": "0b392fd50a7bbc01ed68f667afe53aa46c9dcdc26c56707ed9b13e37f2424c3e"
+    },
+    {
+      "path": "../src/components/narrative/SecretLetter.vue",
+      "sha256": "091472c575f76a28dc59d5fd08315b5eeb83d520096a7124eaade43129e3b233"
+    },
+    {
+      "path": "../src/components/narrative/StoryText.vue",
+      "sha256": "3f5926fbff5cfa4544c6801c9ec2e1bf50a601ee768accf673fd62a90f71d5cc"
+    },
+    {
+      "path": "../src/components/StoryCanvas.vue",
+      "sha256": "3ff1963062566609e56322075032e6a593fd92473797a8a525b662d63e211a01"
+    },
+    {
+      "path": "../src/components/ui/LoadingScreen.vue",
+      "sha256": "1709ec1748e0c846dfc1797657068395ebe08eb72ba1e8408c56404abe019c3a"
+    },
+    {
+      "path": "../src/components/ui/MusicToggle.vue",
+      "sha256": "05dad9669885ea38f29c4771292345bffc208fadb44240c23dba0bdc005bd17d"
+    },
+    {
+      "path": "../src/components/ui/PrimaryButton.vue",
+      "sha256": "aa0a911ab8f9701030287ea391f668f7fa07319534f333f41b32f68a95497e30"
+    },
+    {
+      "path": "../src/components/ui/StoryProgress.vue",
+      "sha256": "f13a9d1d210397b93ebded21989ea1163f22d6d67acfbf74a1d6875c18515576"
+    },
+    {
+      "path": "../src/config/audio.config.ts",
+      "sha256": "ae1166abdde3fbaf1a42c63cdeaff4160f735144788e5ae93b2ad75950389c66"
+    },
+    {
+      "path": "../src/config/story.config.ts",
+      "sha256": "8ab31546b968599f768571382f0e3234fc36ace70a46ee9d6496593eb3dbc61f"
+    },
+    {
+      "path": "../src/engine/beats.ts",
+      "sha256": "4c84ebca77a358a3d8462b4af62689b55559f155d61cbfe64b5ab8d47249693c"
+    },
+    {
+      "path": "../src/engine/CameraRig.ts",
+      "sha256": "600d2cfd4739d528d5a45d14e0c10aecdcdca594d554d193212a0a2f7151a04b"
+    },
+    {
+      "path": "../src/engine/Engine.ts",
+      "sha256": "8e0793fe922971e6a6229475fb7488910eeff6763a72730dc639f8e5103ff4b4"
+    },
+    {
+      "path": "../src/engine/experience.ts",
+      "sha256": "0e820c16c1e24e6578131e1a8c77a0775005f9d745f379daec9d41f3002dc93b"
+    },
+    {
+      "path": "../src/engine/quality.ts",
+      "sha256": "b233df2dc814367388830d8ca8034b7c6db15ca9817b8295e0a4d8a020a1d56a"
+    },
+    {
+      "path": "../src/engine/shared.ts",
+      "sha256": "fd116fd983cf0870945b634a80999e12a2808a63a5b8b5e537b3a2dd4e99d242"
+    },
+    {
+      "path": "../src/engine/world/characters.ts",
+      "sha256": "44afb06e34869c4866943ffc1b25181b604ac8dd15b2387bb8e28223e9b3f024"
+    },
+    {
+      "path": "../src/engine/world/effects.ts",
+      "sha256": "24c62e54e43977117dff53c4aebb12b565a34aa2879b4a8a9ed0724b6e0c3cde"
+    },
+    {
+      "path": "../src/engine/world/environment.ts",
+      "sha256": "ab1ff32a10678f2f2241f098b9566c3de79d29366a2bdab2a85ec9399e221dcd"
+    },
+    {
+      "path": "../src/engine/world/garden.ts",
+      "sha256": "e244c8c83fc479e90bc62e4a3e1076d20b4468c628b0c4976a9c624b26131fec"
+    },
+    {
+      "path": "../src/engine/world/layout.ts",
+      "sha256": "929601dfe842fac9b0b9f6e8ddbc0aebb466232ad0325d879dd5105b35259852"
+    },
+    {
+      "path": "../src/engine/world/props.ts",
+      "sha256": "acb2a8f411e3d02681db240a7a06a2fa2ce8b3067dbaea72fa17817509395b14"
+    },
+    {
+      "path": "../src/engine/world/snow.ts",
+      "sha256": "bdcd928548c1acd30f2a4676b6e2621e894d0052d32710015e48fb3989e9d09f"
+    },
+    {
+      "path": "../src/engine/world/tree.ts",
+      "sha256": "a352cea2f86820a5247a707fb49a0401a54c3424ae1428bdfd1236ea620c1ac6"
+    },
+    {
+      "path": "../src/engine/world/world.ts",
+      "sha256": "9aa35a6b626f0bfaf4a69e9a94cf7e30ed3545dd1361c9841dcbcd8e04b72a5a"
+    },
+    {
+      "path": "../src/main.ts",
+      "sha256": "05a8f9d226f5c893a8c21e13384b0512d1f25a0b6848a6e9fd5e3131a066ea7e"
+    },
+    {
+      "path": "../src/state/director.ts",
+      "sha256": "cc0d3a720bea90f3458290fae0274a4a2a1f1177470dfeef10c7d487ac7ca0c0"
+    },
+    {
+      "path": "../src/styles/global.css",
+      "sha256": "dcf356b553f379db141e27e06d189362b4ac2a3f8be729c486c8855382c8fe41"
+    },
+    {
+      "path": "../src/styles/tokens.css",
+      "sha256": "e79704ee3de455059087cf82cb091d9d3492e16ec650e1217476f62b1eff7ee2"
+    },
+    {
+      "path": "../index.html",
+      "sha256": "1820209448916dd06a0141f0efaceb10e4e298c749f3174316b1738ab7b6f3cf"
+    },
+    {
+      "path": "../vite.config.ts",
+      "sha256": "f3f09bde7161bafdacc684a697eb365538ef980d4d797af920ada797acbd296e"
+    }
+  ],
+  "comparison": "existing-system",
+  "requiredChecks": [
+    {
+      "id": "m-confession-wide",
+      "kind": "visual"
+    },
+    {
+      "id": "m-confession-two",
+      "kind": "visual"
+    },
+    {
+      "id": "m-letter",
+      "kind": "visual"
+    }
+  ],
+  "checks": [
+    {
+      "id": "m-confession-wide",
+      "status": "pass",
+      "state": "Confession wide shot (?beat=confession, ~8 s)",
+      "environment": {
+        "kind": "browser",
+        "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
+        "width": 390,
+        "height": 844
+      },
+      "observed": "Pink glowing tree stands alone in a snowy clearing with its whole canopy visible; pines and a house sit well behind it instead of intersecting the canopy.",
+      "artifacts": [
+        {
+          "path": "final/g-m-conf-wide.png",
+          "kind": "image",
+          "sha256": "b1ba6fdc4e25dd797d9c9893f04d775b063c5ce9cac9840218392fb6bf7e4a05"
+        }
+      ]
+    },
+    {
+      "id": "m-confession-two",
+      "status": "pass",
+      "state": "Confession two-shot with caption",
+      "environment": {
+        "kind": "browser",
+        "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
+        "width": 390,
+        "height": 844
+      },
+      "observed": "Canopy frames the couple from behind without pines growing into it; caption and button unchanged.",
+      "artifacts": [
+        {
+          "path": "final/g-m-conf.png",
+          "kind": "image",
+          "sha256": "e301d075ddbc48218bf20d6af7ba294f5074969bd068c85172e9960439d612d9"
+        }
+      ]
+    },
+    {
+      "id": "m-letter",
+      "status": "pass",
+      "state": "Letter beat awaiting touch",
+      "environment": {
+        "kind": "browser",
+        "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
+        "width": 390,
+        "height": 844
+      },
+      "observed": "Envelope still flies out of the moved tree canopy and lands in front of the camera; prompt and button visible.",
+      "artifacts": [
+        {
+          "path": "final/g-m-letter.png",
+          "kind": "image",
+          "sha256": "c7339b7ba9f25ed0a35857ac63396499d09d55545b77fa7647fd25dbb8ca63ff"
+        }
+      ]
+    }
+  ],
+  "unresolved": [
+    "Captures use ?beat=confession / ?beat=letter, not the full click-through flow",
+    "Other views of the forest (garden wide, finale aerial) not recaptured; only pines near the pink tree were removed"
+  ]
+}

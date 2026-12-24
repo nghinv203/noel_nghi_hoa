@@ -1,0 +1,96 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #e7d9ee;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+}
+
+::selection {
+  background: rgb(180 71 95 / 0.22);
+  color: var(--ink);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Lớp UI vào: fade + nhích 8px, ease-out mạnh */
+.rise-enter-active {
+  transition:
+    opacity 520ms var(--ease-out),
+    transform 520ms var(--ease-out);
+}
+.rise-leave-active {
+  transition:
+    opacity 220ms ease-in,
+    transform 220ms ease-in;
+}
+.rise-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.rise-leave-to {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 600ms ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise-enter-active,
+  .rise-leave-active {
+    transition: opacity 300ms ease;
+  }
+  .rise-enter-from,
+  .rise-leave-to {
+    transform: none;
+  }
+}
