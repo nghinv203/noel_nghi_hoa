@@ -16,6 +16,9 @@ export const shot = (target: [number, number, number], dir: [number, number, num
   radius,
 })
 
+/** Khớp với media query `(orientation: landscape) and (max-height: 540px)` trong CSS. */
+const COMPACT_HEIGHT = 540
+
 interface MoveOptions {
   duration: number
   ease?: string
@@ -38,12 +41,12 @@ export class CameraRig {
   /** Biên độ "thở" của camera khi đứng yên. */
   drift = 1
   /**
-   * Đẩy khung hình theo chiều dọc (tỉ lệ chiều cao, dương = chủ thể nằm cao hơn)
-   * để chủ thể không bị khu chữ phía dưới (hoặc phía trên) che.
+   * Dời khung hình theo tỉ lệ màn hình để chủ thể không bị khu chữ che:
+   * x dương = chủ thể lệch sang trái, y dương = chủ thể nằm cao hơn.
    */
-  liftTarget = 0
-  private lift = 0
-  private liftVel = 0
+  readonly frameTarget = new THREE.Vector2()
+  private frame = new THREE.Vector2()
+  private frameVel = new THREE.Vector2()
   /** Hệ số zoom trên FOV gốc (1 = không zoom); giữ nguyên khi đổi kích thước màn hình. */
   private zoomLevel = { value: 1 }
   /** Vị trí/điểm nhìn thật của frame trước và vận tốc của chúng, để chuyển động mới nối tiếp chuyển động cũ. */
@@ -55,10 +58,16 @@ export class CameraRig {
   private carryPos = new THREE.Vector3()
   private carryLook = new THREE.Vector3()
   private carryT = 0
-  private appliedLift = NaN
+  private appliedFrame = new THREE.Vector2(NaN, NaN)
   private size = { w: 1, h: 1 }
 
   constructor(readonly camera: THREE.PerspectiveCamera) {}
+
+  /** dọc (điện thoại, tablet) · rộng (máy tính) · thấp (điện thoại xoay ngang: chữ nằm bên phải, chủ thể bên trái). */
+  get format(): 'portrait' | 'wide' | 'compact' {
+    if (this.size.w < this.size.h) return 'portrait'
+    return this.size.h <= COMPACT_HEIGHT ? 'compact' : 'wide'
+  }
 
   baseFov(aspect: number) {
     return aspect < 1 ? 56 : 42
@@ -72,8 +81,9 @@ export class CameraRig {
     // màn dọc: cho phép tràn ngang một chút, nếu không camera phải lùi quá xa
     // màn ngang: khu chữ chiếm phần đáy, nên chủ thể chỉ được dùng ~2/3 chiều cao
     // (màn dọc gần vuông như tablet cũng bị chữ chiếm trên/dưới nên chỉ dùng ~78%)
-    const portrait = cam.aspect < 1
-    const fit = Math.min(vfov * (portrait ? 0.78 : 0.64), hfov * (portrait ? 1.35 : 1))
+    // màn thấp: chữ nằm bên cạnh nên được dùng gần hết chiều cao, nhưng chỉ nửa chiều ngang
+    const [v, h] = { portrait: [0.78, 1.35], wide: [0.64, 1], compact: [0.86, 0.52] }[this.format]
+    const fit = Math.min(vfov * v, hfov * h)
     const distance = s.radius / Math.sin(fit / 2)
     return out.copy(s.dir).normalize().multiplyScalar(distance).add(s.target)
   }
@@ -169,7 +179,7 @@ export class CameraRig {
     const aspect = width / height
     this.size.w = width
     this.size.h = height
-    this.appliedLift = NaN
+    this.appliedFrame.set(NaN, NaN)
     this.camera.aspect = aspect
     this.camera.fov = this.baseFov(aspect) * this.zoomLevel.value
     this.camera.updateProjectionMatrix()
@@ -179,16 +189,18 @@ export class CameraRig {
     }
   }
 
-  private applyLift(dt: number) {
+  private applyFrame(dt: number) {
     // lò xo tắt dần tới hạn: khởi động từ vận tốc 0 nên khung hình không giật khi chữ vừa hiện
     const w0 = 2.8
-    this.liftVel += (w0 * w0 * (this.liftTarget - this.lift) - 2 * w0 * this.liftVel) * dt
-    this.lift += this.liftVel * dt
-    if (Math.abs(this.lift - this.appliedLift) < 1e-4) return
-    this.appliedLift = this.lift
+    for (const k of ['x', 'y'] as const) {
+      this.frameVel[k] += (w0 * w0 * (this.frameTarget[k] - this.frame[k]) - 2 * w0 * this.frameVel[k]) * dt
+      this.frame[k] += this.frameVel[k] * dt
+    }
+    if (this.frame.distanceTo(this.appliedFrame) < 1e-4) return // NaN lần đầu nên luôn chạy
+    this.appliedFrame.copy(this.frame)
     const { w, h } = this.size
-    if (Math.abs(this.lift) < 1e-4) this.camera.clearViewOffset()
-    else this.camera.setViewOffset(w, h, 0, this.lift * h, w, h)
+    if (this.frame.length() < 1e-4) this.camera.clearViewOffset()
+    else this.camera.setViewOffset(w, h, this.frame.x * w, this.frame.y * h, w, h)
   }
 
   /** Tính vị trí thật = đường bay + đà còn lại, rồi đo vận tốc cho lần chuyển động kế tiếp. */
@@ -210,7 +222,7 @@ export class CameraRig {
       this.camera.fov = fov
       this.camera.updateProjectionMatrix()
     }
-    this.applyLift(dt)
+    this.applyFrame(dt)
     this.applyCarry(dt)
     this.pointerSmooth.lerp(this.pointer, 1 - Math.exp(-dt * 2))
     const d = this.drift

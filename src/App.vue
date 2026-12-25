@@ -96,6 +96,12 @@ function toFallback() {
       </Transition>
     </div>
 
+    <!-- vẽ sẵn khu chữ sau màn loading: lần đầu trình duyệt dựng dải nền + chữ tốn hơn 100 ms, đừng để rơi vào giữa cảnh quay -->
+    <section v-if="s.stage === 'loading'" class="dock" aria-hidden="true" inert>
+      <StoryText :caption="captions.garden" />
+      <PrimaryButton>{{ storyConfig.ui.continue }}</PrimaryButton>
+    </section>
+
     <Transition name="fade">
       <LoadingScreen v-if="s.stage === 'loading'" :progress="s.loadProgress" />
     </Transition>
@@ -165,8 +171,9 @@ function toFallback() {
   display: grid;
   justify-items: center;
   gap: 1.1rem;
-  padding: 5.5rem calc(1.25rem + var(--safe-right)) calc(1.6rem + var(--safe-bottom)) calc(1.25rem + var(--safe-left));
-  background: linear-gradient(0deg, rgb(251 248 244 / 0.96) 0%, rgb(251 248 244 / 0.9) 58%, rgb(251 248 244 / 0) 100%);
+  padding: 5rem calc(1.25rem + var(--safe-right)) calc(1.6rem + var(--safe-bottom)) calc(1.25rem + var(--safe-left));
+  /* nhiều chặng cho mép tan mềm; chỉ đậm đúng sau hàng chữ để vẫn thấy khu vườn */
+  background: linear-gradient(0deg, rgb(252 246 247 / 0.94) 0%, rgb(252 246 247 / 0.88) 48%, rgb(252 246 247 / 0.76) 68%, rgb(252 246 247 / 0.28) 86%, rgb(252 246 247 / 0) 100%);
 }
 .intro-layer {
   position: absolute;
@@ -177,7 +184,8 @@ function toFallback() {
   top: 0;
   bottom: auto;
   padding: calc(84px + var(--safe-top)) calc(1.25rem + var(--safe-right)) 5rem calc(1.25rem + var(--safe-left));
-  background: linear-gradient(180deg, rgb(46 36 67 / 0.78) 0%, rgb(46 36 67 / 0.55) 55%, rgb(46 36 67 / 0) 100%);
+  /* chỉ tối quanh khối chữ: hai bên để hở cho trăng và cực quang */
+  background: radial-gradient(38% 100% at 50% 12%, rgb(30 24 58 / 0.42) 0%, rgb(30 24 58 / 0.32) 55%, rgb(30 24 58 / 0) 100%);
 }
 .cta {
   display: grid;
@@ -188,6 +196,27 @@ function toFallback() {
   margin: 0;
   font-size: var(--text-small);
   color: var(--ink-soft);
+}
+@media (max-width: 900px) {
+  .dock--top {
+    background: linear-gradient(180deg, rgb(30 24 58 / 0.42) 0%, rgb(30 24 58 / 0.32) 60%, rgb(30 24 58 / 0) 100%);
+  }
+}
+
+/* Điện thoại xoay ngang: chữ sang nửa phải, cảnh 3D dời sang nửa trái (xem CameraRig.format) */
+@media (orientation: landscape) and (max-height: 540px) {
+  .dock,
+  .dock--top {
+    inset: 0 0 0 auto;
+    width: 54%;
+    align-content: center;
+    gap: 0.8rem;
+    padding: calc(1rem + var(--safe-top)) calc(1.5rem + var(--safe-right)) calc(1rem + var(--safe-bottom)) 4.5rem;
+    background: linear-gradient(270deg, rgb(252 246 247 / 0.94) 0%, rgb(252 246 247 / 0.9) 58%, rgb(252 246 247 / 0.72) 78%, rgb(252 246 247 / 0) 100%);
+  }
+  .dock--top {
+    background: linear-gradient(270deg, rgb(30 24 58 / 0.66) 0%, rgb(30 24 58 / 0.5) 50%, rgb(30 24 58 / 0) 100%);
+  }
 }
 .audio-error {
   position: absolute;

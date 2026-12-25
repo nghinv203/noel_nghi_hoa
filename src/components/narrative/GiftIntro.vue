@@ -212,6 +212,29 @@ function open() {
   }
 }
 
+/* Điện thoại xoay ngang: cả khối chữ nằm bên phải quả cầu */
+@media (orientation: landscape) and (max-height: 540px) {
+  .intro {
+    inset: 0 0 0 auto;
+    width: 54%;
+    grid-template-rows: auto auto;
+    align-content: center;
+    background: linear-gradient(270deg, rgb(37 28 56 / 0.62) 0%, rgb(37 28 56 / 0.4) 55%, rgb(37 28 56 / 0) 100%);
+  }
+  .top,
+  .bottom {
+    grid-row: auto;
+    padding: 0 calc(1.25rem + var(--safe-right)) 0 2.5rem;
+    background: none;
+  }
+  .bottom {
+    padding-top: 1.1rem;
+  }
+  .address {
+    font-size: clamp(3.4rem, 21vh, 5.4rem);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ch,
   .w,

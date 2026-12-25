@@ -77,6 +77,24 @@ const secret = storyConfig.secret
   font-size: 1.8em;
   color: var(--accent);
 }
+/* Điện thoại xoay ngang: tờ giấy thấp hơn màn hình và cuộn được, nút luôn nằm trong tầm mắt */
+@media (orientation: landscape) and (max-height: 540px) {
+  .secret {
+    gap: 0.7rem;
+  }
+  .note {
+    max-height: calc(100dvh - 48px - 0.7rem - 2.4rem - var(--safe-top) - var(--safe-bottom));
+    padding: 1.1rem 1.3rem 0.8rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+  .note::after {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .note {
     animation: fade 400ms ease both;

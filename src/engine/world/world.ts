@@ -2,11 +2,13 @@ import * as THREE from 'three'
 import { gsap } from 'gsap'
 import type { BeatId } from '../../state/director'
 import type { QualitySettings } from '../quality'
-import { glowSprite, palette, seeded, setShadows } from '../shared'
+import { palette, seeded, setShadows } from '../shared'
 import { createCharacter, type Character } from './characters'
 import { createBurst, createLightWave, createMotes, type Burst, type LightWave, type Motes } from './effects'
 import { createEnvironment, type Environment } from './environment'
+import { plantPines } from './forest'
 import { createGarden, type Garden } from './garden'
+import { createGlows, type GlowPoint } from './glows'
 import { layout } from './layout'
 import {
   createCrystalHeart,
@@ -49,6 +51,10 @@ export interface World {
   spot: THREE.SpotLight
   /** Đồ vật có thể chạm theo beat hiện tại. */
   pickables: THREE.Object3D[]
+  /** 0..1: người xem đang trỏ vào đồ vật chạm được. */
+  hover: { value: number }
+  /** Bụi sáng nhỏ nở ra ở chỗ người xem chạm. */
+  touch: Burst
   pose(beat: BeatId): void
   update(t: number, dt: number, camera: THREE.Camera): void
 }
@@ -72,8 +78,6 @@ export async function buildWorld(
   /* ----- Sân khấu hộp quà mở đầu ----- */
   const giftStage = new THREE.Group()
   const rand = seeded(77)
-  const fairy: THREE.Sprite[] = []
-  const bokehSprites: THREE.Sprite[] = []
   {
     // đế quả cầu tuyết: gỗ sơn mài màu mận, viền vàng, mặt tuyết bên trong
     const pedestal = new THREE.Mesh(
@@ -97,14 +101,14 @@ export async function buildWorld(
     rim.rotation.x = Math.PI / 2
     rim.position.y = 0.0
     // vòng đèn hạt nhỏ quanh đế
-    for (let i = 0; i < 28; i++) {
+    const fairy: GlowPoint[] = Array.from({ length: 28 }, (_, i) => {
       const a = (i / 28) * Math.PI * 2
-      const g = glowSprite(i % 2 ? '#FFD9A0' : '#FFC2D6', 0.42, 0.95)
-      g.position.set(Math.cos(a) * 2.82, -0.26, Math.sin(a) * 2.82)
-      g.userData.twinkle = rand() * 6.28
-      fairy.push(g)
-      giftStage.add(g)
-    }
+      return { pos: new THREE.Vector3(Math.cos(a) * 2.82, -0.26, Math.sin(a) * 2.82), size: 0.5, color: i % 2 ? '#FFD9A0' : '#FFC2D6', opacity: 1 }
+    })
+    giftStage.add(createGlows(fairy, { twinkle: 2.2, depth: 0.8 }).mesh)
+    // rừng thông tí hon trong quả cầu
+    const mini: [number, number, number][] = [[-1.45, -0.55, 0.34], [1.42, -0.7, 0.3], [-0.95, -1.35, 0.42], [1.0, -1.4, 0.38], [0.1, -1.75, 0.46], [-1.75, 0.25, 0.22]]
+    giftStage.add(plantPines(mini.map(([x, z, k], i) => ({ pos: new THREE.Vector3(x, 0, z), s: k, h: 1, rot: i * 1.7 })), q.shadows))
     // đèn chính ấm từ trước-trên + viền tím phía sau tách quả cầu khỏi nền đêm
     const key = new THREE.SpotLight('#FFE2C4', 46, 16, 0.5, 0.7, 1.4)
     key.position.set(2.6, 6.5, 5)
@@ -142,17 +146,12 @@ export async function buildWorld(
     }
     // ánh đèn bokeh pastel phía xa
     const bokeh = ['#FFD9B0', '#FFC2D6', '#D9CCFF', '#CDE6FF']
-    for (let i = 0; i < 34; i++) {
+    const lights: GlowPoint[] = Array.from({ length: 40 }, (_, i) => {
       const a = rand() * Math.PI * 2
       const r = 12 + rand() * 14
-      const g = glowSprite(bokeh[i % bokeh.length], 1.2 + rand() * 2.4, 0.3 + rand() * 0.4)
-      g.position.set(Math.cos(a) * r, 0.5 + rand() * 8, Math.sin(a) * r)
-      g.userData.twinkle = rand() * 6.28
-      g.userData.base = g.material.opacity
-      g.userData.y = g.position.y
-      bokehSprites.push(g)
-      giftStage.add(g)
-    }
+      return { pos: new THREE.Vector3(Math.cos(a) * r, 0.5 + rand() * 8, Math.sin(a) * r), size: 1.4 + rand() * 2.6, color: bokeh[i % bokeh.length], opacity: 0.35 + rand() * 0.45 }
+    })
+    giftStage.add(createGlows(lights, { twinkle: 0.8, depth: 0.7, drift: 0.4 }).mesh)
     setShadows(rim, q, true, false)
   }
   const gift = createGiftBox(q)
@@ -218,6 +217,8 @@ export async function buildWorld(
     scene.add(fw.points)
     fireworks.push(fw)
   }
+  const touch = createBurst({ count: q.tier === 'low' ? 24 : 44, speed: 1.9, gravity: 0.5, life: 1.3, size: 0.075, seed: 57 })
+  scene.add(touch.points)
   const waves: LightWave[] = []
   for (let i = 0; i < 3; i++) {
     const w = createLightWave(46, i === 1 ? '#FFE0C2' : '#FFC2D6')
@@ -267,6 +268,8 @@ export async function buildWorld(
     waves,
     spot,
     pickables: [],
+    hover: { value: 0 },
+    touch,
 
     pose(beat) {
       // dừng mọi tween đang chạy trên các giá trị dùng chung của world
@@ -333,13 +336,24 @@ export async function buildWorld(
         for (const p of petalBox.panels) p.rotation.x = Math.PI / 2 + 0.04
         petalBox.lid.position.set(1.6, 0.12, 0.6)
         petalBox.lid.rotation.set(0.2, 0.6, 0.1)
-        heartAnchor.position.copy(layout.crystal).add(new THREE.Vector3(0, 2.6, 0))
-        heartAnchor.scale.setScalar(1)
+        heartAnchor.position.copy(layout.crystal).add(new THREE.Vector3(0, 3.05, 0))
+        heartAnchor.scale.setScalar(1.25)
         heartMotes.opacity.value = 1
       }
 
       const C = layout.confession
       const K = layout.crystal
+      // khung bóng đổ ôm sát từng cảnh: cùng một shadow map nhưng cảnh gần được bóng sắc hơn nhiều
+      const [center, radius] = {
+        gift: [new THREE.Vector3(0, 0, 0), 7],
+        garden: [new THREE.Vector3(0, 0, 4), 32],
+        hearts: [new THREE.Vector3(0, 0, 9), 18],
+        confession: [new THREE.Vector3(C.x, 0, C.z - 2), 15],
+        letter: [new THREE.Vector3(C.x, 0, C.z - 2), 15],
+        crystal: [new THREE.Vector3(K.x, 0, K.z - 2), 16],
+        finale: [new THREE.Vector3(0, 0, 0), 40],
+      }[beat] as [THREE.Vector3, number]
+      env.focusShadow(center, radius)
       switch (beat) {
         case 'gift':
           break
@@ -356,10 +370,12 @@ export async function buildWorld(
           bear.reset(C.clone().add(new THREE.Vector3(-0.5, 0, 0.9)), 0.15)
           bunny.reset(C.clone().add(new THREE.Vector3(0.5, 0, 0.9)), -0.15)
           bunny.anim.lean = 0.3
+          bear.anim.lookUp = bunny.anim.lookUp = 0.5 // cùng ngước nhìn lá thư
           break
         case 'crystal':
-          bear.reset(K.clone().add(new THREE.Vector3(-2.4, 0, 1.6)), 2.2)
-          bunny.reset(K.clone().add(new THREE.Vector3(-1.3, 0, 2.5)), 2.6)
+          // đứng trước hộp quà, quay lưng về người xem, cùng ngước nhìn trái tim
+          bear.reset(K.clone().add(new THREE.Vector3(-0.68, 0, 2.3)), Math.PI - 0.25)
+          bunny.reset(K.clone().add(new THREE.Vector3(0.42, 0, 2.35)), Math.PI + 0.15)
           break
         case 'finale':
           bear.reset(layout.plaza.clone().add(new THREE.Vector3(-0.5, 0, 0)), 0.1)
@@ -377,11 +393,7 @@ export async function buildWorld(
       if (giftStage.visible) {
         gift.group.position.y = Math.sin(t * 1.3) * 0.04
         gift.group.rotation.y = Math.sin(t * 0.35) * 0.18
-        for (const g of fairy) g.material.opacity = 0.55 + 0.45 * Math.sin(t * 2.2 + g.userData.twinkle)
-        for (const g of bokehSprites) {
-          g.material.opacity = g.userData.base * (0.6 + 0.4 * Math.sin(t * 0.8 + g.userData.twinkle))
-          g.position.y = g.userData.y + Math.sin(t * 0.25 + g.userData.twinkle) * 0.4
-        }
+        gift.shaker.scale.setScalar(1 + world.hover.value * 0.035)
       } else {
         garden.update(t, camera)
         // đung đưa chậm quanh mặt chính thay vì quay tròn: không bao giờ xoay ngang thành một thanh mỏng
@@ -392,11 +404,13 @@ export async function buildWorld(
       if (envelopeAnchor.visible) {
         envelope.group.position.y = Math.sin(t * 1.4) * 0.06
         envelope.group.rotation.z = Math.sin(t * 0.9) * 0.04
+        envelope.group.scale.setScalar(1 + world.hover.value * 0.04)
       }
       if (heartAnchor.visible) {
         heart.group.position.y = Math.sin(t * 1.2) * 0.08
-        heart.group.rotation.y += dt * 0.7
-        heart.update(t)
+        // đung đưa để luôn thấy hình tim, không quay ngang thành một thanh dày
+        heart.group.rotation.y = Math.sin(t * 0.6) * 0.7
+        heart.update(t, world.hover.value)
       }
       if (petalBox.group.visible) syncPetalEmissive(petalBox)
       // khối tuyết luôn bao quanh camera

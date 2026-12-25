@@ -36,7 +36,7 @@ onMounted(() => {
   letter-spacing: 0.005em;
   cursor: pointer;
   transition:
-    transform var(--dur-press) var(--ease-out),
+    transform 220ms var(--ease-out),
     background-color var(--dur-press) var(--ease-out),
     box-shadow var(--dur-press) var(--ease-out);
   -webkit-user-select: none;
@@ -68,14 +68,26 @@ onMounted(() => {
   border-color: rgb(251 248 244 / 0.45);
 }
 @media (hover: hover) {
+  .btn:hover:not(:active) {
+    transform: translateY(-2px);
+  }
   .btn--primary:hover {
     background: var(--accent-press);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      0 18px 32px -12px rgb(180 71 95 / 0.6),
+      0 3px 8px -2px rgb(180 71 95 / 0.3);
   }
   .btn--quiet:hover {
     background: rgb(251 248 244 / 0.95);
   }
   .btn--ghost-light:hover {
     background: rgb(251 248 244 / 0.22);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover:not(:active) {
+    transform: none;
   }
 }
 </style>

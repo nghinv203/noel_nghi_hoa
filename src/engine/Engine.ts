@@ -1,10 +1,9 @@
 import * as THREE from 'three'
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import type { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import type { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { CameraRig } from './CameraRig'
-import { createFrameMonitor, type QualitySettings } from './quality'
+import { installGrading } from './grading'
+import { createFrameMonitor, pickDpr, type QualitySettings } from './quality'
 import { disposeTree, sharedPixelRatio, sharedTime } from './shared'
 
 export type FrameFn = (t: number, dt: number) => void
@@ -21,13 +20,19 @@ export class Engine {
   private timer = new THREE.Timer()
   private running = false
   private elapsed = 0
-  /** 1 = cập nhật bóng mỗi frame; lớn hơn = thưa hơn (bậc hạ cuối cùng). */
-  private shadowEvery = 1
+  /** Cập nhật bóng mỗi n frame. Vật chuyển động đều chậm nên 30 lần/giây là đủ, mà bớt được cả một lượt vẽ. */
+  private shadowEvery: number
   private frame = 0
-  private dpr: number
+  private dpr = 1
+  /** < 1 khi phải bớt độ phân giải vì máy chậm. */
+  private dprScale = 1
   private monitor: (dt: number) => void
   private ro: ResizeObserver
+  /** GPU không trả lại context: phải chuyển sang bản 2D. */
   onContextLost: (() => void) | null = null
+  /** Context đã quay lại: dựng lại những gì chỉ nằm trên GPU (bản đồ môi trường). */
+  onContextRestored: (() => void) | null = null
+  private lostTimer = 0
   debugEl: HTMLElement | null = null
   private debugAcc = 0
   private debugFrames = 0
@@ -44,33 +49,20 @@ export class Engine {
       stencil: false,
     })
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
-    this.renderer.toneMapping = THREE.NeutralToneMapping
+    installGrading(this.renderer)
     this.renderer.toneMappingExposure = 0.92
     this.renderer.shadowMap.enabled = quality.shadows
     this.renderer.shadowMap.type = THREE.PCFShadowMap
-    this.dpr = Math.min(window.devicePixelRatio || 1, quality.maxDpr)
-    this.renderer.setPixelRatio(this.dpr)
-    sharedPixelRatio.value = this.dpr
+    this.renderer.shadowMap.autoUpdate = false
+    this.shadowEvery = quality.tier === 'high' ? 1 : 2
 
     this.camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1200)
     this.rig = new CameraRig(this.camera)
 
-    if (quality.bloom) {
-      try {
-        this.composer = new EffectComposer(this.renderer)
-        this.composer.addPass(new RenderPass(this.scene, this.camera))
-        this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.6, 0.5, 1.5)
-        this.composer.addPass(this.bloom)
-        this.composer.addPass(new OutputPass())
-      } catch {
-        this.composer = null
-        this.bloom = null
-      }
-    }
-
     this.monitor = createFrameMonitor(() => this.degrade())
 
     canvas.addEventListener('webglcontextlost', this.handleContextLost)
+    canvas.addEventListener('webglcontextrestored', this.handleContextRestored)
     document.addEventListener('visibilitychange', this.handleVisibility)
     this.ro = new ResizeObserver(() => {
       this.resize()
@@ -82,6 +74,31 @@ export class Engine {
     })
     this.ro.observe(canvas)
     this.resize()
+  }
+
+  /** Chuỗi hậu kỳ chỉ tải về ở tier cần tới nó; các máy khác không phải tải phần mã này. */
+  async enableBloom() {
+    if (!this.quality.bloom) return
+    try {
+      const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all([
+        import('three/addons/postprocessing/EffectComposer.js'),
+        import('three/addons/postprocessing/RenderPass.js'),
+        import('three/addons/postprocessing/UnrealBloomPass.js'),
+        import('three/addons/postprocessing/OutputPass.js'),
+      ])
+      // vùng đệm mặc định của composer không khử răng cưa (antialias của canvas chỉ có tác dụng khi vẽ thẳng)
+      const buffer = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 })
+      const composer = new EffectComposer(this.renderer, buffer)
+      composer.addPass(new RenderPass(this.scene, this.camera))
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.6, 0.5, 1.5)
+      composer.addPass(this.bloom)
+      composer.addPass(new OutputPass())
+      this.composer = composer
+      this.resize()
+    } catch {
+      this.composer = null
+      this.bloom = null
+    }
   }
 
   onFrame(fn: FrameFn) {
@@ -123,6 +140,7 @@ export class Engine {
         o.frustumCulled = false
       })
     }
+    this.renderer.shadowMap.needsUpdate = true
     this.draw()
     for (const fn of restore) fn()
   }
@@ -155,7 +173,7 @@ export class Engine {
     for (const fn of this.frameFns) fn(t, dt)
     this.rig.update(t, dt)
     this.monitor(dt) // trước khi vẽ: hạ DPR xoá canvas, vẽ sau thì không lộ khung trống
-    if (this.shadowEvery > 1) this.renderer.shadowMap.needsUpdate = ++this.frame % this.shadowEvery === 0
+    if (++this.frame % this.shadowEvery === 0) this.renderer.shadowMap.needsUpdate = true
     this.draw()
     if (this.debugEl) this.updateDebug(dt)
   }
@@ -185,16 +203,12 @@ export class Engine {
       return true
     }
     if (this.dpr > 1) {
-      this.dpr = Math.max(1, this.dpr - 0.25)
-      sharedPixelRatio.value = this.dpr
-      this.renderer.setPixelRatio(this.dpr)
-      this.composer?.setPixelRatio(this.dpr)
+      this.dprScale *= 0.85
       this.resize()
       return true
     }
-    if (this.renderer.shadowMap.enabled && this.shadowEvery === 1) {
-      this.renderer.shadowMap.autoUpdate = false
-      this.shadowEvery = 3
+    if (this.renderer.shadowMap.enabled && this.shadowEvery < 4) {
+      this.shadowEvery = 4
       return true
     }
     return false
@@ -203,7 +217,11 @@ export class Engine {
   resize() {
     const w = this.canvas.clientWidth || window.innerWidth
     const h = this.canvas.clientHeight || window.innerHeight
+    this.dpr = pickDpr(this.quality, window.devicePixelRatio || 1, w, h, this.dprScale)
+    sharedPixelRatio.value = this.dpr
+    this.renderer.setPixelRatio(this.dpr)
     this.renderer.setSize(w, h, false)
+    this.composer?.setPixelRatio(this.dpr)
     this.composer?.setSize(w, h)
     this.rig.resize(w, h)
   }
@@ -217,15 +235,23 @@ export class Engine {
   }
 
   private handleContextLost = (e: Event) => {
-    e.preventDefault()
+    e.preventDefault() // cho phép trình duyệt trả lại context
     this.stop()
-    this.onContextLost?.()
+    this.lostTimer = window.setTimeout(() => this.onContextLost?.(), 4000)
+  }
+
+  private handleContextRestored = () => {
+    clearTimeout(this.lostTimer)
+    this.onContextRestored?.()
+    this.start()
   }
 
   dispose() {
     this.stop()
+    clearTimeout(this.lostTimer)
     this.ro.disconnect()
     this.canvas.removeEventListener('webglcontextlost', this.handleContextLost)
+    this.canvas.removeEventListener('webglcontextrestored', this.handleContextRestored)
     document.removeEventListener('visibilitychange', this.handleVisibility)
     this.frameFns.clear()
     this.composer?.dispose()

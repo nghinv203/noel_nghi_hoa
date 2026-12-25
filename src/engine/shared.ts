@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { QualitySettings } from './quality'
 
 /** Uniform thời gian dùng chung cho mọi shader (cập nhật 1 lần mỗi frame). */
@@ -23,20 +24,26 @@ export const palette = {
   plum: new THREE.Color('#3B2A3A'),
 }
 
+/** Shader sprite của three không tự nhân alpha vào màu, mà kiểu hoà "screen" cần điều đó. */
+function premultiply(shader: { fragmentShader: string }) {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\n  gl_FragColor.rgb *= gl_FragColor.a;')
+}
+
 let glowTex: THREE.CanvasTexture | null = null
 /** Texture vầng sáng tròn mềm dùng cho sprite. */
 export function glowTexture(): THREE.CanvasTexture {
   if (glowTex) return glowTex
   const c = document.createElement('canvas')
-  c.width = c.height = 128
+  c.width = c.height = 256
   const g = c.getContext('2d')!
-  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64)
-  grad.addColorStop(0, 'rgba(255,255,255,1)')
-  grad.addColorStop(0.25, 'rgba(255,255,255,0.55)')
-  grad.addColorStop(0.6, 'rgba(255,255,255,0.12)')
-  grad.addColorStop(1, 'rgba(255,255,255,0)')
+  const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128)
+  // nhiều chặng theo đường cong mượt: vài chặng thẳng để lại vòng tròn thấy được trong quầng sáng
+  for (let i = 0; i <= 20; i++) {
+    const r = i / 20
+    grad.addColorStop(r, `rgba(255,255,255,${(Math.exp(-r * r * 5.2) * (1 - r * r)).toFixed(4)})`)
+  }
   g.fillStyle = grad
-  g.fillRect(0, 0, 128, 128)
+  g.fillRect(0, 0, 256, 256)
   glowTex = new THREE.CanvasTexture(c)
   glowTex.colorSpace = THREE.SRGBColorSpace
   return glowTex
@@ -69,9 +76,15 @@ export function glowSprite(color: THREE.ColorRepresentation, scale: number, opac
     transparent: true,
     opacity,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    // kiểu "screen": sáng dần tới trắng chứ không vượt ngưỡng, nên nền tuyết sáng không cháy thành đĩa trắng viền cứng
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneMinusDstColorFactor,
+    blendDst: THREE.OneFactor,
+    blendSrcAlpha: THREE.ZeroFactor,
+    blendDstAlpha: THREE.OneFactor,
     toneMapped: false,
   })
+  m.onBeforeCompile = premultiply
   const s = new THREE.Sprite(m)
   s.scale.setScalar(scale)
   if (behind > 0) {
@@ -84,6 +97,14 @@ export function glowSprite(color: THREE.ColorRepresentation, scale: number, opac
       s.matrixWorld.setPosition(p) // matrixWorld được tính lại ở frame sau
     }
   }
+  return s
+}
+
+/** Hào quang màu cho vật đứng trước trời/tuyết sáng: nền đã gần trắng nên cộng sáng không thấy gì, phải nhuộm màu. */
+export function auraSprite(...args: Parameters<typeof glowSprite>): THREE.Sprite {
+  const s = glowSprite(...args)
+  s.material.blending = THREE.NormalBlending
+  s.material.onBeforeCompile = () => {}
   return s
 }
 
@@ -121,26 +142,51 @@ export function seeded(seed = 1) {
   }
 }
 
-/** Đổi thuộc tính của shader material thông qua onBeforeCompile để lắc nhẹ theo gió. */
-export function addSway(material: THREE.Material, amount: number, speed = 1.2) {
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.uTime = sharedTime
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uTime;')
-      .replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-        #ifdef USE_INSTANCING
-          vec2 swayBase = vec2(instanceMatrix[3].x, instanceMatrix[3].z);
-        #else
-          vec2 swayBase = vec2(modelMatrix[3].x, modelMatrix[3].z);
-        #endif
-        float swayH = max(position.y, 0.0);
-        transformed.x += sin(uTime * ${speed.toFixed(2)} + swayBase.x * 0.37 + swayBase.y * 0.21) * ${amount.toFixed(3)} * swayH;
-        transformed.z += cos(uTime * ${(speed * 0.8).toFixed(2)} + swayBase.y * 0.31) * ${(amount * 0.6).toFixed(3)} * swayH;`,
-      )
-  }
-  material.customProgramCacheKey = () => `sway-${amount}-${speed}`
+/** Chèn chuyển động lắc nhẹ theo gió vào vertex shader của một vật liệu có sẵn. */
+export function applySway(shader: { uniforms: Record<string, THREE.IUniform>; vertexShader: string }, amount: number, speed: number) {
+  shader.uniforms.uTime = sharedTime
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace(
+    '#include <begin_vertex>',
+    `#include <begin_vertex>
+    #ifdef USE_INSTANCING
+      vec2 swayBase = vec2(instanceMatrix[3].x, instanceMatrix[3].z);
+    #else
+      vec2 swayBase = vec2(modelMatrix[3].x, modelMatrix[3].z);
+    #endif
+    float swayH = max(position.y, 0.0);
+    transformed.x += sin(uTime * ${speed.toFixed(2)} + swayBase.x * 0.37 + swayBase.y * 0.21) * ${amount.toFixed(3)} * swayH;
+    transformed.z += cos(uTime * ${(speed * 0.8).toFixed(2)} + swayBase.y * 0.31) * ${(amount * 0.6).toFixed(3)} * swayH;`,
+  )
+}
+
+export interface Part {
+  geo: THREE.BufferGeometry
+  color: THREE.ColorRepresentation
+  pos?: [number, number, number]
+  rot?: [number, number, number]
+  scale?: [number, number, number]
+}
+
+/** Gộp nhiều khối khác màu thành một hình duy nhất (màu nằm ở đỉnh): cả cụm chỉ tốn một lần vẽ. */
+export function mergeParts(parts: Part[]): THREE.BufferGeometry {
+  const color = new THREE.Color()
+  const m = new THREE.Matrix4()
+  const indexed = parts.every((p) => p.geo.index)
+  const geos = parts.map(({ geo, color: tint, pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1] }) => {
+    const g = !indexed && geo.index ? geo.toNonIndexed() : geo.clone()
+    for (const name of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(name)) g.deleteAttribute(name)
+    if (!g.attributes.color) {
+      color.set(tint)
+      const c = new Float32Array(g.attributes.position.count * 3)
+      for (let i = 0; i < c.length; i += 3) c.set([color.r, color.g, color.b], i)
+      g.setAttribute('color', new THREE.BufferAttribute(c, 3))
+    }
+    m.compose(new THREE.Vector3(...pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), new THREE.Vector3(...scale))
+    return g.applyMatrix4(m)
+  })
+  const merged = mergeGeometries(geos)
+  if (!merged) throw new Error('mergeParts: các khối không cùng bộ thuộc tính')
+  return merged
 }
 
 /** Giải phóng toàn bộ GPU resource trong một cây object. */

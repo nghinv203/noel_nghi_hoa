@@ -41,15 +41,16 @@ const shots = {
   gardenTree: shot([0, 5.5, 0], [0.3, 0.16, 1], 7.2),
   heartsStart: shot([0, 0.9, 18.6], [1, 0.3, -0.4], 2.4),
   heartsSide: shot([0, 0.9, 9.4], [1, 0.3, -0.35], 2.4),
-  heartsFront: shot([0, 1.4, 8.4], [0.12, 0.5, 1], 3.0),
+  heartsFront: shot([0, 1.35, 8.6], [0.14, 0.2, 1], 2.5),
   confessionWide: shot([C.x, 1.7, C.z - 1.4], [0.12, 0.3, 1], 5.4),
-  confessionTwo: shot([C.x - 0.1, 1.0, C.z + 0.8], [0.05, 0.18, 1], 2.35),
-  letter: shot([C.x, 1.95, C.z + 3.4], [0, 0.08, 1], 1.25),
-  crystalWide: shot([K.x, 1.2, K.z], [0.4, 0.38, 1], 3.3),
-  crystalHeart: shot([K.x, 2.65, K.z], [0.18, 0.1, 1], 1.4),
-  finaleHeart: shot([K.x, 2.65, K.z], [0.3, 0.2, 1], 2.4),
+  confessionTwo: shot([C.x + 0.2, 1.3, C.z + 0.8], [0.05, 0.13, 1], 2.3),
+  letter: shot([C.x, 2.1, C.z + 2.6], [0, 0.05, 1], 1.9),
+  crystalWide: shot([K.x, 1.2, K.z], [0.42, 0.42, 1], 3.3),
+  crystalHeart: shot([K.x - 0.1, 2.15, K.z], [0.04, 0.17, 1], 2.25),
+  finaleHeart: shot([K.x, 3.05, K.z], [0.3, 0.2, 1], 2.4),
   finaleSky: shot([0, 13, 0], [0.3, 0.05, 1], 6.5),
-  finaleAerial: shot([0, 2, 3], [0, 0.95, 1], 33),
+  /** Thấp và gần vừa đủ để thấy cả khu vườn lẫn chân trời đêm phía sau. */
+  finaleAerial: shot([1, 4.5, 0], [0.08, 0.25, 1], 20),
 }
 
 /* ------------------------------ 01 · Gift ------------------------------ */
@@ -214,7 +215,7 @@ const confession: Beat = {
 }
 
 /* ------------------------------ 05 · A letter from my heart ------------------------------ */
-const ENVELOPE_AT = V(C.x, 1.95, C.z + 3.4)
+const ENVELOPE_AT = V(C.x, 3.05, C.z + 2.6) // bay trên đầu hai bạn, không che mặt
 const letter: Beat = {
   enter(ctx) {
     const { envelopeAnchor: anchor, envelope } = ctx.world
@@ -293,8 +294,8 @@ const crystal: Beat = {
     tl.to(box.light, { intensity: 5, duration: 2.5, ease: 'sine.inOut' }, 10.5)
     tl.to(box.glow.material, { opacity: 0.22, duration: 2.5, ease: 'sine.inOut' }, 10.5)
     // 5–8. Trái tim pha lê bay lên, xoay, toả hạt, nhịp sáng
-    tl.to(heartAnchor.position, { y: K.y + 2.65, duration: 4, ease: 'sine.inOut' }, 9.8)
-    tl.to(heartAnchor.scale, { x: 1, y: 1, z: 1, duration: 4, ease: 'sine.inOut' }, 9.8)
+    tl.to(heartAnchor.position, { y: K.y + 3.05, duration: 4, ease: 'sine.inOut' }, 9.8)
+    tl.to(heartAnchor.scale, { x: 1.25, y: 1.25, z: 1.25, duration: 4, ease: 'sine.inOut' }, 9.8)
     tl.to(heartMotes.opacity, { value: 1, duration: 3 }, 10.5)
     tl.to(heart.pulse, { value: 1, duration: 0.6, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 13.2)
     tl.call(() => audio.sfx.heart(), [], 13.2)
@@ -341,7 +342,7 @@ const finale: Beat = {
     tl.to(tree.lit, { value: 0, duration: 1.2, ease: 'sine.in' }, 0.6)
     tl.to(g.lights, { value: 0.15, duration: 1.5 }, 0.6)
     tl.to(env.night, {
-      value: 0.75,
+      value: 1,
       duration: 6,
       ease: 'sine.inOut',
       onUpdate: () => env.setNight(env.night.value),

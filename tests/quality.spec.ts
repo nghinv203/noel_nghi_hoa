@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createFrameMonitor, detectTier, parseTier, settingsFor } from '../src/engine/quality'
+import { createFrameMonitor, detectTier, parseTier, pickDpr, settingsFor } from '../src/engine/quality'
 
 const desktop = { width: 1920, height: 1080, touch: false }
 const phone = { width: 390, height: 844, touch: true }
@@ -23,6 +23,13 @@ describe('quality tiers', () => {
     expect(settingsFor('high').snow).toBeGreaterThan(settingsFor('medium').snow)
     expect(settingsFor('medium').snow).toBeGreaterThan(settingsFor('low').snow)
     expect(settingsFor('low').bloom).toBe(false)
+  })
+  it('phones render sharp, big screens stay inside the pixel budget', () => {
+    const m = settingsFor('medium')
+    expect(pickDpr(m, 3, 390, 844)).toBeGreaterThan(2.3)
+    expect(pickDpr(m, 2, 2560, 1440)).toBe(1)
+    expect(pickDpr(settingsFor('high'), 1, 1440, 900)).toBe(1.5) // màn thường: vẽ dư cho mịn
+    expect(pickDpr(m, 3, 390, 844, 0.2)).toBe(1) // không bao giờ dưới 1
   })
   it('parses the ?tier override', () => {
     expect(parseTier('medium')).toBe('medium')

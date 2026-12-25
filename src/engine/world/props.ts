@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { QualitySettings } from '../quality'
-import { blobShadow, glowSprite, palette, setShadows } from '../shared'
+import { auraSprite, blobShadow, glowSprite, palette, setShadows, sharedTime } from '../shared'
 
 /* ================================================================
  * Hộp quà mở đầu: thân hồng, ruy băng vàng champagne, nơ lớn, nắp bật.
@@ -427,13 +427,10 @@ export function createEnvelope(): Envelope {
  * ================================================================ */
 export interface CrystalHeart {
   group: THREE.Group
-  heart: THREE.Mesh
-  core: THREE.Mesh
-  glow: THREE.Sprite
-  light: THREE.PointLight
   /** 0..1 độ sáng của lõi. */
   pulse: { value: number }
-  update(t: number): void
+  /** `hover` 0..1: người xem đang trỏ vào tim. */
+  update(t: number, hover: number): void
   reset(): void
 }
 
@@ -469,68 +466,71 @@ function puffyHeartGeometry() {
 export function createCrystalHeart(): CrystalHeart {
   const group = new THREE.Group()
   const geo = puffyHeartGeometry()
-  // Pha lê "giả" cho mọi tier: transmission thật cho vệt đen khác nhau theo GPU
-  // (mẫu khúc xạ rơi ra ngoài màn hình), nên dùng vỏ trong mờ + óng ánh + lõi sáng.
+  const pulse = { value: 0.5 }
+  const power = { value: 0.5 }
+  // Pha lê tự dựng cho mọi tier (transmission thật của three phải vẽ cả cảnh thêm một lượt và cho vệt đen
+  // khi mẫu khúc xạ rơi ra ngoài màn hình): tra bản đồ môi trường theo tia khúc xạ, tách nhẹ ba màu như lăng kính.
   const mat = new THREE.MeshPhysicalMaterial({
-    color: '#F3A6BE',
-    transparent: true,
-    opacity: 0.78,
-    roughness: 0.06,
-    metalness: 0.05,
+    color: '#F29DB8',
+    roughness: 0.05,
     clearcoat: 1,
-    clearcoatRoughness: 0.04,
-    iridescence: 0.7,
+    clearcoatRoughness: 0.03,
+    iridescence: 0.6,
     iridescenceIOR: 1.3,
-    emissive: new THREE.Color('#F28BA8'),
-    emissiveIntensity: 0.22,
-    envMapIntensity: 2.2,
+    envMapIntensity: 1.6,
   })
-  // mặt trong phát sáng nhẹ tạo cảm giác khối dày
-  const inner = new THREE.Mesh(
-    geo,
-    new THREE.MeshBasicMaterial({
-      color: '#FFB3C9',
-      side: THREE.BackSide,
-      transparent: true,
-      opacity: 0.16,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    }),
-  )
-  group.add(inner)
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uPower = power
+    shader.uniforms.uTime = sharedTime
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vHeart;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHeart = position;')
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uPower, uTime; varying vec3 vHeart;')
+      .replace(
+        '#include <opaque_fragment>',
+        `vec3 N = normalize(normal), V = normalize(vViewPosition);
+        float facing = clamp(dot(N, V), 0.0, 1.0);
+        // thân tim: hồng phấn ở trên, hồng đậm dần xuống mũi nhọn, sâu hơn ở giữa
+        vec3 body = mix(vec3(0.95, 0.16, 0.36), vec3(1.0, 0.48, 0.64), smoothstep(-0.55, 0.5, vHeart.y));
+        body = mix(vec3(1.0, 0.74, 0.84), body, smoothstep(0.0, 0.7, facing));
+        // lõi sáng nằm trong lòng tim, loang mềm theo nhịp đập
+        float core = exp(-dot(vHeart.xy - vec2(0.0, 0.05), vHeart.xy - vec2(0.0, 0.05)) * mix(9.0, 4.5, clamp(uPower, 0.0, 1.0)));
+        vec3 crystal = body * (0.72 + 0.2 * uPower) + vec3(1.0, 0.62, 0.62) * core * (0.12 + 0.42 * uPower);
+        #ifdef ENVMAP_TYPE_PMREM
+          vec3 dir = envMapRotation * transformDirectionByInverseViewMatrix(refract(-V, N, 0.74), viewMatrix);
+          vec3 side = vec3(0.035, 0.02, -0.03);
+          float mip = roughnessToMip(0.1);
+          vec3 lens = vec3(textureLod(envMap, dir + side, mip).r, textureLod(envMap, dir, mip).g, textureLod(envMap, dir - side, mip).b);
+          crystal += min(lens, vec3(3.0)) * vec3(1.0, 0.72, 0.82) * 0.24 * facing;
+        #endif
+        // bụi sáng li ti bên trong
+        vec3 cell = floor(vHeart * 26.0);
+        float seed = fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+        float dust = smoothstep(0.34, 0.0, length(fract(vHeart * 26.0) - 0.5)) * step(0.965, seed);
+        crystal += dust * (0.5 + 0.5 * sin(uTime * 2.0 + seed * 400.0)) * vec3(1.0, 0.92, 0.88) * 1.1;
+        float rim = pow(1.0 - facing, 2.4);
+        outgoingLight = crystal + (totalSpecular + clearcoatSpecularDirect + clearcoatSpecularIndirect) * 0.65 + vec3(1.0, 0.72, 0.82) * rim * 0.35;
+        #include <opaque_fragment>`,
+      )
+  }
   const heart = new THREE.Mesh(geo, mat)
   group.add(heart)
 
-  // Lõi opaque, đổi độ sáng bằng màu để nhịp tim đọc được qua vỏ
-  const coreBase = new THREE.Color('#FFB9CC')
-  const coreMat = new THREE.MeshBasicMaterial({ color: coreBase.clone(), toneMapped: false })
-  const core = new THREE.Mesh(geo, coreMat)
-  core.scale.setScalar(0.42)
-  group.add(core)
-
-  const glow = glowSprite('#FFB8CC', 3.4, 0.55, 0.7)
-  // quầng sáng luôn vẽ trước vỏ tim: group xoay có thể đẩy sprite ra trước và phủ trắng nửa tim
-  glow.renderOrder = -1
-  glow.material.depthWrite = false
+  const glow = auraSprite('#FF9DBD', 3.4, 0.55, 0.9)
   group.add(glow)
   const light = new THREE.PointLight('#FFB3C8', 10, 9, 1.4)
   group.add(light)
 
-  const pulse = { value: 0.5 }
   return {
     group,
-    heart,
-    core,
-    glow,
-    light,
     pulse,
-    update(t) {
+    update(t, hover) {
       const beat = Math.pow(Math.max(0, Math.sin(t * 2.2)), 8) * 0.25
-      const p = pulse.value + beat
-      coreMat.color.copy(coreBase).multiplyScalar(0.55 + p * 0.9)
-      core.scale.setScalar(0.38 + p * 0.08)
-      glow.material.opacity = 0.25 + p * 0.55
-      glow.scale.setScalar(2.6 + p * 2.2)
+      const p = (power.value = pulse.value + beat + hover * 0.25)
+      heart.scale.setScalar(1 + beat * 0.12 + hover * 0.04)
+      glow.material.opacity = 0.2 + p * 0.45
+      glow.scale.setScalar(2.8 + p * 2.2)
       light.intensity = 4 + p * 22
     },
     reset() {

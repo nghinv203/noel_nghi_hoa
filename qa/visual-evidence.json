@@ -1,11 +1,11 @@
 {
   "schemaVersion": "uizze.visual-evidence.v1",
-  "scope": "A Christmas Garden for Hoa — round 6: hitch and bug pass (GPU warm-up, cross-dissolve, camera hand-off, intro, crystal exposure)",
+  "scope": "A Christmas Garden for Hoa — round 8: visual, interaction, performance and responsive upgrade",
   "platform": "web",
   "sources": [
     {
       "path": "../src/App.vue",
-      "sha256": "7676b6dbba3b67a5847a6db778c34c9d04fea226133d81d9b1b0f10ab1d38255"
+      "sha256": "dc4266d8f75cc572f89fabc372ce2b5e856d229b0cad32332ebf5c4cbc4bd7be"
     },
     {
       "path": "../src/audio/audio.ts",
@@ -29,7 +29,7 @@
     },
     {
       "path": "../src/components/narrative/GiftIntro.vue",
-      "sha256": "0fcddc8c3f7e8d6c6e612efd11245debd180b7b48a26565b929de0241b48139c"
+      "sha256": "fd33042efff7ee47d5001937eb2b3fbf5772625936496af84aa35616a47117c1"
     },
     {
       "path": "../src/components/narrative/LoveLetter.vue",
@@ -37,7 +37,7 @@
     },
     {
       "path": "../src/components/narrative/SecretLetter.vue",
-      "sha256": "091472c575f76a28dc59d5fd08315b5eeb83d520096a7124eaade43129e3b233"
+      "sha256": "48da2a66390db6c8b4e0db4a325ea691c6a6632d830368bba608b0d8da94ce6d"
     },
     {
       "path": "../src/components/narrative/StoryText.vue",
@@ -49,7 +49,7 @@
     },
     {
       "path": "../src/components/ui/PrimaryButton.vue",
-      "sha256": "aa0a911ab8f9701030287ea391f668f7fa07319534f333f41b32f68a95497e30"
+      "sha256": "648f480581f22f94ab7d82f70874cae8a1ba1c86ff81f4807723e762b5c60660"
     },
     {
       "path": "../src/components/ui/StoryProgress.vue",
@@ -65,31 +65,35 @@
     },
     {
       "path": "../src/engine/CameraRig.ts",
-      "sha256": "e27f86bcff3796326e1938e85242444fc019be015b72f4dfbeafc6b57ade6ee7"
+      "sha256": "bbd31c5372e7842ced3457fe53d21854f8efd40736c77635f0bb59f1a8f79549"
     },
     {
       "path": "../src/engine/Engine.ts",
-      "sha256": "efe1f9f2a5b1d9e1fb6624707d135ac02164c47965fdd13eba7372262534e541"
+      "sha256": "557b08f1bb9de98105c8e7416e2e91aa3fcbe164a7024ac984b40dc2e6ac8974"
     },
     {
       "path": "../src/engine/beats.ts",
-      "sha256": "9e85a0c87c9782c00960b2640396b035dd833030e093ad82b0c123797beec278"
+      "sha256": "eaad5c6d81c2162abf7d354431f1612752402c2da395fd66be44862afafd18c5"
     },
     {
       "path": "../src/engine/experience.ts",
-      "sha256": "26909ef3dae750331794e3ba9aff742eb57cbbd9bfdb3bf1ac7c0a052af145c2"
+      "sha256": "a3dadcfc74c104d33f50fd62367aa8d79c4b016851d541af1432db113ce4a1e7"
+    },
+    {
+      "path": "../src/engine/grading.ts",
+      "sha256": "65b6932f951e98838df271c46ef07b3412393952f2e96b5d5ccd8a585fe5e3f9"
     },
     {
       "path": "../src/engine/quality.ts",
-      "sha256": "bb453cc4c6b141d3504fcf754c00e79407fb4406b141936429456e01f4d55d4a"
+      "sha256": "9c589493f612cb70e85012d5fc726378cf463d1c09b885ebe22d970efce8069f"
     },
     {
       "path": "../src/engine/shared.ts",
-      "sha256": "9e5e919f7f777739bd68785fcd13df81e1ffae49469a329c313542c5ed8fcbc8"
+      "sha256": "9bcac8ef4f254f6afca4d5169437d1f1fd3456c97e24c21d02d0e47eec5ded78"
     },
     {
       "path": "../src/engine/world/characters.ts",
-      "sha256": "44afb06e34869c4866943ffc1b25181b604ac8dd15b2387bb8e28223e9b3f024"
+      "sha256": "3677abe0f2e03520a03562975230d61f4f9a33444e70f18d1c272a5adbbeaa30"
     },
     {
       "path": "../src/engine/world/effects.ts",
@@ -97,31 +101,55 @@
     },
     {
       "path": "../src/engine/world/environment.ts",
-      "sha256": "2dd7c73b73422ca58d858d055ca55c12c08ba773eec459bad864467b138461dc"
+      "sha256": "958b5581c430d2923dd30ac3f961cec56ee91d5c2ac837f371d616de537d02b9"
+    },
+    {
+      "path": "../src/engine/world/flora.ts",
+      "sha256": "b4cb23cb2d20149dfafd7fd209b83c589411ea855afc8224c0bfbcfe94aa8d28"
+    },
+    {
+      "path": "../src/engine/world/foliage.ts",
+      "sha256": "74756006b365770045d34ec63689a59984acd9978881b3ff42422d5318cbcd2f"
+    },
+    {
+      "path": "../src/engine/world/forest.ts",
+      "sha256": "577507cd7d58194dd159872a35f41e2ce8f184ada11d760dfaf9673a469dd8c9"
     },
     {
       "path": "../src/engine/world/garden.ts",
-      "sha256": "c495356a55210ebb5fa39535942e582b037ebc48da76998d02555c88bda13cac"
+      "sha256": "78584b81c78504f8de175db4921cc16927b77286fcb91de446d0f769d9469c63"
+    },
+    {
+      "path": "../src/engine/world/glows.ts",
+      "sha256": "37dc0fadb955705b2dbeb9e44ce7cf5d1ced0cf4b59859c82b90c500a13fa979"
     },
     {
       "path": "../src/engine/world/layout.ts",
-      "sha256": "929601dfe842fac9b0b9f6e8ddbc0aebb466232ad0325d879dd5105b35259852"
+      "sha256": "62866fec84d83101fb0d3c146f7faccd9321f03a5f2e67324ff1008be0045b5f"
     },
     {
       "path": "../src/engine/world/props.ts",
-      "sha256": "acb2a8f411e3d02681db240a7a06a2fa2ce8b3067dbaea72fa17817509395b14"
+      "sha256": "19b2f82bf14d995f8127fc65153aeaf76e1f248e9a7f40d0a6005b42014f72e4"
     },
     {
       "path": "../src/engine/world/snow.ts",
       "sha256": "36ccfed6663d9352cab7e911ccc9f712f344b140208d72934def174746ea4bd5"
     },
     {
+      "path": "../src/engine/world/terrain.ts",
+      "sha256": "dac1775d6b82e892355c9b0670ed4b9b7ab21a9d7d9850f9968542820a0aeba7"
+    },
+    {
       "path": "../src/engine/world/tree.ts",
-      "sha256": "a352cea2f86820a5247a707fb49a0401a54c3424ae1428bdfd1236ea620c1ac6"
+      "sha256": "31e78ccbb56080e63bd8197012021c896a55be6a3bab55a8b6a173b62af32fe9"
+    },
+    {
+      "path": "../src/engine/world/village.ts",
+      "sha256": "d91181b51c91ee8cc9b25155a8a4e4539dff83a30a438eb0696b59bfa7ee8b82"
     },
     {
       "path": "../src/engine/world/world.ts",
-      "sha256": "3e078c781fb82da656a6f868c9b3ce92fc21bcc178248aca7980d47b8464189b"
+      "sha256": "1f95e1a22c619868bb95f27882e64f079b365bc0b220b64ac62a8fb5b117994f"
     },
     {
       "path": "../src/main.ts",
@@ -143,126 +171,425 @@
   "comparison": "existing-system",
   "requiredChecks": [
     {
-      "id": "h-gift",
+      "id": "u-before-after",
       "kind": "visual"
     },
     {
-      "id": "h-dissolve",
+      "id": "u-m-gift",
       "kind": "visual"
     },
     {
-      "id": "h-crystal",
+      "id": "u-m-garden",
       "kind": "visual"
     },
     {
-      "id": "h-finale",
+      "id": "u-m-hearts",
       "kind": "visual"
     },
     {
-      "id": "h-desktop-garden",
+      "id": "u-m-confession",
+      "kind": "visual"
+    },
+    {
+      "id": "u-m-letter",
+      "kind": "visual"
+    },
+    {
+      "id": "u-m-crystal",
+      "kind": "visual"
+    },
+    {
+      "id": "u-m-finale",
+      "kind": "visual"
+    },
+    {
+      "id": "u-d-garden",
+      "kind": "visual"
+    },
+    {
+      "id": "u-d-finale",
+      "kind": "visual"
+    },
+    {
+      "id": "u-l-gift",
+      "kind": "visual"
+    },
+    {
+      "id": "u-l-crystal",
+      "kind": "visual"
+    },
+    {
+      "id": "u-p-secret-l",
+      "kind": "visual"
+    },
+    {
+      "id": "u-t-finale",
+      "kind": "visual"
+    },
+    {
+      "id": "u-low-finale",
+      "kind": "visual"
+    },
+    {
+      "id": "u-hi-finale",
+      "kind": "visual"
+    },
+    {
+      "id": "u-alt-rm",
+      "kind": "visual"
+    },
+    {
+      "id": "u-alt-2d",
       "kind": "visual"
     }
   ],
   "checks": [
     {
-      "id": "h-gift",
+      "id": "u-before-after",
       "status": "pass",
-      "state": "Opening page after intro animation (?tier=medium)",
+      "state": "Before/after sheet, same beats and sizes",
       "environment": {
         "kind": "browser",
         "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
-        "width": 390,
-        "height": 844
+        "width": 1420,
+        "height": 1650
       },
-      "observed": "Address, title, subtitle, button and globe fully visible; no blur filter left on text.",
+      "observed": "Trees now stand on real terrain, characters and heart are framed clear of text, finale is an actual night scene.",
       "artifacts": [
         {
-          "path": "final/h-gift.png",
+          "path": "final/u-before-after.png",
           "kind": "image",
-          "sha256": "a127e6decbc548c3bd592950fab455afd2edeaf6dfe6b7799f020a2cb25d38be"
+          "sha256": "d959fe52788fc6238432efe043c4ec7d502efbe5bcd6ded74fc792e45130437f"
         }
       ]
     },
     {
-      "id": "h-dissolve",
+      "id": "u-m-gift",
       "status": "pass",
-      "state": "Confession to letter, mid cross-dissolve (timeline slowed)",
+      "state": "Gift, medium, phone",
       "environment": {
         "kind": "browser",
         "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
-        "width": 390,
-        "height": 844
+        "width": 780,
+        "height": 1688
       },
-      "observed": "Characters blend from old to new positions instead of teleporting; set stays aligned.",
+      "observed": "Globe, gift and button clear of each other.",
       "artifacts": [
         {
-          "path": "final/h-dissolve.png",
+          "path": "final/u-m-gift.png",
           "kind": "image",
-          "sha256": "146896caaab28f0772095d387009cccb5bd0c19dc0814f2db4eda8cc6ce9e90b"
+          "sha256": "caf03d39f9b34f21937a97ff72f2525a8e8a1a0d9a3a576b9e501486f7963bdd"
         }
       ]
     },
     {
-      "id": "h-crystal",
+      "id": "u-m-garden",
       "status": "pass",
-      "state": "Crystal beat awaiting touch (production build, ?beat=crystal)",
+      "state": "Garden, medium, phone",
       "environment": {
         "kind": "browser",
         "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
-        "width": 390,
-        "height": 844
+        "width": 780,
+        "height": 1688
       },
-      "observed": "Opened box with lavender ribbon is readable again instead of clipping to white; heart, caption and button visible.",
+      "observed": "Snow reads as powder on boughs, star and lanterns clean.",
       "artifacts": [
         {
-          "path": "final/h-crystal.png",
+          "path": "final/u-m-garden.png",
           "kind": "image",
-          "sha256": "a80acd84f7728e8be2da6fb052812e482f40d1f34529312be9c09effaacb1e5a"
+          "sha256": "ec533e89cb5bf0f74541285d0590fa997d028eb73313be5c3d56621422bfb8c3"
         }
       ]
     },
     {
-      "id": "h-finale",
+      "id": "u-m-hearts",
       "status": "pass",
-      "state": "Finale end card (timeline sped up, buttons mid fade-in)",
+      "state": "Hearts, medium, phone",
       "environment": {
         "kind": "browser",
         "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
-        "width": 390,
-        "height": 844
+        "width": 780,
+        "height": 1688
       },
-      "observed": "Whole garden, lit tree and card text visible.",
+      "observed": "Both characters in full, tree behind them.",
       "artifacts": [
         {
-          "path": "final/h-finale.png",
+          "path": "final/u-m-hearts.png",
           "kind": "image",
-          "sha256": "9c5126237b57f6898db89de63db6893daf8d6d6db99caf52d72564df646b0309"
+          "sha256": "1c5883b6af2c67acc4f724e44f0c177342012d303658555a4b115eb014d6b6c7"
         }
       ]
     },
     {
-      "id": "h-desktop-garden",
+      "id": "u-m-confession",
       "status": "pass",
-      "state": "Garden, high tier with bloom, 1440x900",
+      "state": "Confession, medium, phone",
+      "environment": {
+        "kind": "browser",
+        "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
+        "width": 780,
+        "height": 1688
+      },
+      "observed": "Blossom tree full, small heart between the two.",
+      "artifacts": [
+        {
+          "path": "final/u-m-confession.png",
+          "kind": "image",
+          "sha256": "2e48727efcf97696b3eb5f4bae8f84f6215f589ab3a69155d49e72b0c893f737"
+        }
+      ]
+    },
+    {
+      "id": "u-m-letter",
+      "status": "pass",
+      "state": "Letter, medium, phone",
+      "environment": {
+        "kind": "browser",
+        "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
+        "width": 780,
+        "height": 1688
+      },
+      "observed": "Envelope above, both faces visible.",
+      "artifacts": [
+        {
+          "path": "final/u-m-letter.png",
+          "kind": "image",
+          "sha256": "f58bbe421e6aa27a0c26e420a9661338827eeda349908fe79b4b4a04337f1737"
+        }
+      ]
+    },
+    {
+      "id": "u-m-crystal",
+      "status": "pass",
+      "state": "Crystal, medium, phone",
+      "environment": {
+        "kind": "browser",
+        "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
+        "width": 780,
+        "height": 1688
+      },
+      "observed": "Heart unobstructed above the two characters.",
+      "artifacts": [
+        {
+          "path": "final/u-m-crystal.png",
+          "kind": "image",
+          "sha256": "b6fcabb6829e2351970fc40f46cfbaa4d9756b7416db6a0f05f65d1ff6abfc74"
+        }
+      ]
+    },
+    {
+      "id": "u-m-finale",
+      "status": "pass",
+      "state": "Finale, medium, phone",
+      "environment": {
+        "kind": "browser",
+        "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
+        "width": 780,
+        "height": 1688
+      },
+      "observed": "Card readable over aurora, garden lit below.",
+      "artifacts": [
+        {
+          "path": "final/u-m-finale.png",
+          "kind": "image",
+          "sha256": "d7b0dab8c49aa8f8a2763523c93468582c10d27f3c25cfff245ccb18bcccf127"
+        }
+      ]
+    },
+    {
+      "id": "u-d-garden",
+      "status": "pass",
+      "state": "Garden, medium, desktop",
       "environment": {
         "kind": "browser",
         "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
         "width": 1440,
         "height": 900
       },
-      "observed": "Tree, caption and button intact on desktop; small floating stars face the viewer instead of turning edge-on.",
+      "observed": "Village and forest layers readable.",
       "artifacts": [
         {
-          "path": "final/h-desktop-garden.png",
+          "path": "final/u-d-garden.png",
           "kind": "image",
-          "sha256": "99725f1a6e48f922724c7d54a1fa502d285f6d27125c292208290c08b8820fa8"
+          "sha256": "0479127b9630ade467a91d49279246cbe581eda9f45b93d200e1721a33d71799"
+        }
+      ]
+    },
+    {
+      "id": "u-d-finale",
+      "status": "pass",
+      "state": "Finale, medium, desktop",
+      "environment": {
+        "kind": "browser",
+        "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
+        "width": 1440,
+        "height": 900
+      },
+      "observed": "Aurora, moon and closed horizon.",
+      "artifacts": [
+        {
+          "path": "final/u-d-finale.png",
+          "kind": "image",
+          "sha256": "0522c9d274a8da67d46382faa8935f9e21260457f0ce097a5ea455596aaee249"
+        }
+      ]
+    },
+    {
+      "id": "u-l-gift",
+      "status": "pass",
+      "state": "Gift, rotated phone",
+      "environment": {
+        "kind": "browser",
+        "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
+        "width": 1688,
+        "height": 780
+      },
+      "observed": "Globe left, text and button right.",
+      "artifacts": [
+        {
+          "path": "final/u-l-gift.png",
+          "kind": "image",
+          "sha256": "812e94ac5d6d6457d0068b43a1975994f54f49306fbc931e6265d971699894b8"
+        }
+      ]
+    },
+    {
+      "id": "u-l-crystal",
+      "status": "pass",
+      "state": "Crystal, rotated phone",
+      "environment": {
+        "kind": "browser",
+        "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
+        "width": 1688,
+        "height": 780
+      },
+      "observed": "Heart left, text and button right.",
+      "artifacts": [
+        {
+          "path": "final/u-l-crystal.png",
+          "kind": "image",
+          "sha256": "b32c16d3e22c59d8d7da6561d1d3bfd146a3ee521eca43d8e6e893884e51792e"
+        }
+      ]
+    },
+    {
+      "id": "u-p-secret-l",
+      "status": "pass",
+      "state": "Secret letter, rotated phone",
+      "environment": {
+        "kind": "browser",
+        "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
+        "width": 1688,
+        "height": 780
+      },
+      "observed": "Whole note and button on screen.",
+      "artifacts": [
+        {
+          "path": "final/u-p-secret-l.png",
+          "kind": "image",
+          "sha256": "75669c93d7aa16a7196428c3377f742b4f9088a62687b839ba8043b8af47200c"
+        }
+      ]
+    },
+    {
+      "id": "u-t-finale",
+      "status": "pass",
+      "state": "Finale, tablet",
+      "environment": {
+        "kind": "browser",
+        "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
+        "width": 820,
+        "height": 1180
+      },
+      "observed": "Card and garden framed.",
+      "artifacts": [
+        {
+          "path": "final/u-t-finale.png",
+          "kind": "image",
+          "sha256": "246e0113b8cf4c296933e4afbe71d108cfbd1d367287774d45899fd19d7cb553"
+        }
+      ]
+    },
+    {
+      "id": "u-low-finale",
+      "status": "pass",
+      "state": "Finale, low tier, phone",
+      "environment": {
+        "kind": "browser",
+        "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
+        "width": 780,
+        "height": 1688
+      },
+      "observed": "No shadows or bloom, composition intact.",
+      "artifacts": [
+        {
+          "path": "final/u-low-finale.png",
+          "kind": "image",
+          "sha256": "769f13046fa83fb1dd2306abd52e9679283d8446983bbfce49cf8843687cbb9b"
+        }
+      ]
+    },
+    {
+      "id": "u-hi-finale",
+      "status": "pass",
+      "state": "Finale, high tier, desktop",
+      "environment": {
+        "kind": "browser",
+        "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
+        "width": 1440,
+        "height": 900
+      },
+      "observed": "Bloom limited to lights and moon.",
+      "artifacts": [
+        {
+          "path": "final/u-hi-finale.png",
+          "kind": "image",
+          "sha256": "73b4b5570938a2baa835d9fcf3d5775688d6cee0daa68fe5813a0ad33ef4deff"
+        }
+      ]
+    },
+    {
+      "id": "u-alt-rm",
+      "status": "pass",
+      "state": "Reduced motion, whole story by buttons",
+      "environment": {
+        "kind": "browser",
+        "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
+        "width": 780,
+        "height": 1688
+      },
+      "observed": "Reached the finale through all seven beats.",
+      "artifacts": [
+        {
+          "path": "final/u-alt-rm.png",
+          "kind": "image",
+          "sha256": "6f5a9eb956baa050f7777557e5794089d0588d547ed6bd63981be5becb7e8412"
+        }
+      ]
+    },
+    {
+      "id": "u-alt-2d",
+      "status": "pass",
+      "state": "2D fallback, whole story by buttons",
+      "environment": {
+        "kind": "browser",
+        "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
+        "width": 780,
+        "height": 1688
+      },
+      "observed": "Reached the finale through all seven beats.",
+      "artifacts": [
+        {
+          "path": "final/u-alt-2d.png",
+          "kind": "image",
+          "sha256": "88d8f1512fa28e3a8f6cf5a13be5e0cffb9459b84fb54ff41d24f0c796ba196b"
         }
       ]
     }
   ],
   "unresolved": [
     "Frame timing measured on a laptop (Intel Iris Xe, headless), not on a real phone",
-    "Audio changes checked by code and node activity only, not by ear",
-    "Mobile captures predate the last one-line change (floating stars sway instead of spin)"
+    "High tier only seen on an integrated GPU, where it lowers its own quality",
+    "Music was not listened to in this round"
   ]
 }

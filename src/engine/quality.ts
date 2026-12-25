@@ -2,7 +2,11 @@ export type Tier = 'high' | 'medium' | 'low'
 
 export interface QualitySettings {
   tier: Tier
+  /** Tỉ lệ điểm ảnh tối thiểu: > 1 nghĩa là vẽ dư rồi thu lại cho mịn trên màn hình thường. */
+  minDpr: number
   maxDpr: number
+  /** Trần số điểm ảnh vẽ mỗi frame: màn nhỏ được nét hết cỡ, màn to không làm GPU quá tải. */
+  pixelBudget: number
   antialias: boolean
   snow: number
   shadows: boolean
@@ -24,7 +28,9 @@ export interface DeviceInfo {
 
 const SETTINGS: Record<Tier, Omit<QualitySettings, 'tier'>> = {
   high: {
+    minDpr: 1.5,
     maxDpr: 2,
+    pixelBudget: 5e6,
     antialias: true,
     snow: 6000,
     shadows: true,
@@ -35,19 +41,23 @@ const SETTINGS: Record<Tier, Omit<QualitySettings, 'tier'>> = {
     fireworkParticles: 140,
   },
   medium: {
-    maxDpr: 1.5,
+    minDpr: 1,
+    maxDpr: 2.5,
+    pixelBudget: 2.1e6,
     antialias: true,
     snow: 3000,
     shadows: true,
-    shadowMapSize: 1024,
+    shadowMapSize: 2048,
     bloom: false,
     flowers: 450,
     pines: 100,
     fireworkParticles: 100,
   },
   low: {
-    maxDpr: 1,
-    antialias: false,
+    minDpr: 1,
+    maxDpr: 1.5,
+    pixelBudget: 0.9e6,
+    antialias: true,
     snow: 1200,
     shadows: false,
     shadowMapSize: 512,
@@ -82,6 +92,12 @@ export function settingsFor(tier: Tier): QualitySettings {
 
 export function parseTier(value: string | null): Tier | null {
   return value === 'high' || value === 'medium' || value === 'low' ? value : null
+}
+
+/** Tỉ lệ điểm ảnh thật sự dùng cho một khung hình. `scale` < 1 khi máy chạy chậm. */
+export function pickDpr(q: QualitySettings, device: number, width: number, height: number, scale = 1): number {
+  const want = Math.min(Math.max(device, q.minDpr), q.maxDpr, Math.sqrt(q.pixelBudget / (width * height)))
+  return Math.max(1, want * scale)
 }
 
 /** Đọc thông tin thiết bị từ trình duyệt (chỉ chạy ở client). */

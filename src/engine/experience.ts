@@ -1,6 +1,5 @@
 import * as THREE from 'three'
 import { gsap } from 'gsap'
-import { watch } from 'vue'
 import { audio } from '../audio/audio'
 import type { BeatId, Director } from '../state/director'
 import { beats, type BeatCtx } from './beats'
@@ -46,10 +45,12 @@ export async function createExperience(opts: ExperienceOptions): Promise<Experie
   const engine = new Engine(canvas, quality)
   engine.onContextLost = opts.onFatal
   if (params.has('debug') && opts.debugEl) engine.debugEl = opts.debugEl
+  await engine.enableBloom()
   director.setLoadProgress(0.1)
 
   const world = await buildWorld(engine.scene, engine.renderer, quality, (p) => director.setLoadProgress(0.1 + p * 0.5))
   engine.onFrame((t, dt) => world.update(t, dt, engine.camera))
+  engine.onContextRestored = () => world.env.refresh()
   // dành cho QA: soi renderer.info / camera / world từ console khi bật ?debug
   if (params.has('debug')) Object.assign(window, { __noel: { engine, world, director, gsap } })
 
@@ -65,12 +66,14 @@ export async function createExperience(opts: ExperienceOptions): Promise<Experie
     dissolve.style.opacity = String(mix.value)
     dissolve.style.visibility = mix.value > 0 ? 'visible' : 'hidden'
   }
+  const fitDissolve = () => {
+    if (dissolve.width === canvas.width && dissolve.height === canvas.height) return
+    dissolve.width = canvas.width
+    dissolve.height = canvas.height
+    mix.value = 0
+  }
   const dissolveThrough = (change: () => void, duration = 1.1) => {
-    if (dissolve.width !== canvas.width || dissolve.height !== canvas.height) {
-      dissolve.width = canvas.width
-      dissolve.height = canvas.height
-      mix.value = 0
-    }
+    fitDissolve()
     // đang hoà dở thì trộn tiếp lên ảnh cũ đúng theo độ mờ hiện tại, không bị giật
     engine.snapshot(still, 1 - mix.value)
     mix.value = 1
@@ -130,68 +133,94 @@ export async function createExperience(opts: ExperienceOptions): Promise<Experie
   })
   const offInteract = director.onInteract(() => beats[current].interact?.(ctx))
 
-  // Khi khu chữ hiện, đẩy chủ thể lên (hoặc xuống ở màn kết) để chữ không che
-  const stopLift = watch(
-    () => [director.state.beat, director.state.phase] as const,
-    ([beat, phase]) => {
-      const portrait = engine.camera.aspect < 1
-      const textShown = phase !== 'cinematic'
-      // trang đầu: chữ ở cả trên lẫn dưới, quả cầu nằm ở khoảng trống giữa (lệch xuống một chút)
-      engine.rig.liftTarget = !textShown
-        ? 0
-        : beat === 'gift'
-          ? (portrait ? -0.08 : -0.06)
-          : beat === 'finale'
-            ? -0.12
-            : portrait
-              ? 0.17
-              : 0.16
-    },
-    { immediate: true },
-  )
+  // Khi khu chữ hiện, dời chủ thể sang phần màn hình còn trống
+  engine.onFrame(() => {
+    const { beat, phase } = director.state
+    const target = engine.rig.frameTarget
+    const format = engine.rig.format
+    if (phase === 'cinematic') target.set(0, 0)
+    else if (format === 'compact') target.set(0.23, 0)
+    // trang đầu: chữ ở cả trên lẫn dưới, quả cầu nằm ở khoảng trống giữa (lệch xuống một chút)
+    else if (beat === 'gift') target.set(0, format === 'portrait' ? -0.08 : -0.06)
+    else if (beat === 'finale') target.set(0, format === 'portrait' ? -0.1 : -0.12)
+    else target.set(0, format === 'portrait' ? 0.12 : 0.14)
+  })
 
   /* ------------------ Chạm vào vật thể 3D ------------------ */
   const raycaster = new THREE.Raycaster()
   const ndc = new THREE.Vector2()
+  const point = new THREE.Vector3()
+  const snowPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
+  const friends = [world.bear, world.bunny]
   let mouseMoved = false
+  let hovering = false
   let down: { x: number; y: number; t: number } | null = null
   const toNdc = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect()
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
   }
-  const hit = () => {
-    if (!world.pickables.length) return false
-    raycaster.setFromCamera(ndc, engine.camera)
-    return raycaster.intersectObjects(world.pickables, true).length > 0
+  const aim = () => raycaster.setFromCamera(ndc, engine.camera)
+  const story = () => director.state.phase === 'await'
+  /** Lúc câu chuyện dừng lại chờ thì hai bạn nhỏ cũng chơi được. */
+  const playful = () => ['ready', 'await', 'end'].includes(director.state.phase)
+  const hitStory = () => story() && raycaster.intersectObjects(world.pickables, true).length > 0
+  const hitFriend = () => (playful() ? friends.find((f) => f.root.visible && raycaster.intersectObject(f.root, true).length > 0) : undefined)
+
+  const sparkle = () => {
+    // chỗ chạm trên mặt tuyết; chạm lên trời thì nở ra giữa không trung
+    const far = current === 'gift' ? 7 : 14
+    const hit = raycaster.ray.intersectPlane(snowPlane, point)
+    if (!hit || hit.distanceTo(raycaster.ray.origin) > far * 3) raycaster.ray.at(far, point)
+    world.touch.fire(point.setY(point.y + 0.15), '#FFE3A8', '#FFB3CB')
   }
   const onDown = (e: PointerEvent) => {
     down = { x: e.clientX, y: e.clientY, t: performance.now() }
   }
   const onUp = (e: PointerEvent) => {
+    // nhấc ngón tay: khung nhìn trôi về giữa (chuột thì vẫn theo con trỏ)
+    if (e.pointerType !== 'mouse') engine.rig.setPointer(0, 0)
     if (!down) return
     const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y)
     const quick = performance.now() - down.t < 900
     down = null
-    if (moved > 12 || !quick || director.state.phase !== 'await') return
+    if (moved > 12 || !quick) return
     toNdc(e)
-    if (hit()) {
+    aim()
+    if (hitStory()) {
       void audio.init() // cú chạm là cử chỉ người dùng → được phép khởi tạo âm thanh
       director.interact()
+      return
     }
+    const friend = hitFriend()
+    if (friend) {
+      friend.react()
+      audio.sfx.heart()
+      world.touch.fire(friend.root.position.clone().setY(2), '#FFB3CB', '#FFE3A8')
+    } else sparkle()
   }
   const onMove = (e: PointerEvent) => {
     toNdc(e)
     engine.rig.setPointer(ndc.x, ndc.y)
     mouseMoved = e.pointerType === 'mouse'
   }
-  // chuột bắn sự kiện dày hơn khung hình: chỉ dò tối đa một lần mỗi frame, và chỉ khi đang chờ chạm
-  engine.onFrame(() => {
-    const waiting = director.state.phase === 'await'
-    if (!waiting && canvas.style.cursor) canvas.style.cursor = ''
-    if (!waiting || !mouseMoved) return
+  // chuột bắn sự kiện dày hơn khung hình: chỉ dò tối đa một lần mỗi frame, và chỉ khi có thứ để chạm
+  engine.onFrame((_t, dt) => {
+    if (!playful()) hovering = false
+    else if (mouseMoved) {
+      aim()
+      hovering = hitStory()
+      canvas.style.cursor = hovering || hitFriend() ? 'pointer' : ''
+    }
+    if (!playful() && canvas.style.cursor) canvas.style.cursor = ''
     mouseMoved = false
-    canvas.style.cursor = hit() ? 'pointer' : ''
+    world.hover.value = THREE.MathUtils.damp(world.hover.value, hovering ? 1 : 0, 9, dt)
   })
+  const onCancel = () => {
+    down = null
+    engine.rig.setPointer(0, 0)
+  }
+  canvas.addEventListener('pointercancel', onCancel)
+  canvas.addEventListener('pointerleave', onCancel)
   canvas.addEventListener('pointerdown', onDown)
   canvas.addEventListener('pointerup', onUp)
   canvas.addEventListener('pointermove', onMove)
@@ -209,6 +238,9 @@ export async function createExperience(opts: ExperienceOptions): Promise<Experie
     await new Promise(requestAnimationFrame) // nhường một frame cho màn loading
   }
   world.pose(director.state.beat)
+  // chép thử một lần: cấp phát lớp ảnh phủ tốn 200–300 ms, để lần hoà cảnh đầu tiên khỏi khựng
+  fitDissolve()
+  engine.snapshot(still, 1)
   director.setLoadProgress(1)
   engine.start()
 
@@ -222,10 +254,11 @@ export async function createExperience(opts: ExperienceOptions): Promise<Experie
       gsap.killTweensOf(mix)
       offBeat()
       offInteract()
-      stopLift()
       canvas.removeEventListener('pointerdown', onDown)
       canvas.removeEventListener('pointerup', onUp)
       canvas.removeEventListener('pointermove', onMove)
+      canvas.removeEventListener('pointercancel', onCancel)
+      canvas.removeEventListener('pointerleave', onCancel)
       world.env.dispose()
       engine.dispose()
     },

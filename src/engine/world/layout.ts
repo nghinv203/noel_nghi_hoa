@@ -21,6 +21,9 @@ export const layout = {
   ],
 }
 
+/** Cây hoa phát sáng ở khoảng trống tỏ tình: lệch về phía bắc so với tâm khoảng trống. */
+export const GLOW_TREE = layout.confession.clone().add(new THREE.Vector3(0.6, 0, -6.8))
+
 /** Các đoạn lối đi (đá lát). */
 export const paths: THREE.Vector3[][] = [
   [new THREE.Vector3(0, 0, 34), new THREE.Vector3(0.5, 0, 24), new THREE.Vector3(-0.3, 0, 15), new THREE.Vector3(0, 0, 8)],
