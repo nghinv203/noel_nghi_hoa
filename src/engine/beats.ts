@@ -228,7 +228,7 @@ const letter: Beat = {
     const p = { t: 0 }
     tl.to(p, { t: 1, duration: 4, ease: 'sine.inOut', onUpdate: () => curve.getPoint(p.t, anchor.position) }, 1.2)
     tl.to(anchor.scale, { x: 1, y: 1, z: 1, duration: 4, ease: 'sine.inOut' }, 1.2)
-    tl.fromTo(anchor.rotation, { y: -Math.PI * 2, z: 0.4 }, { y: 0, z: 0, duration: 4, ease: 'power2.out' }, 1.2)
+    tl.fromTo(anchor.rotation, { x: 0.25, y: -0.7, z: 0.4 }, { x: 0, y: 0, z: 0, duration: 4, ease: 'sine.inOut' }, 1.2)
     tl.to(envelope.glow.material, { opacity: 0.75, duration: 1 }, 4.5)
     tl.call(() => {
       audio.sfx.chime()
@@ -247,14 +247,17 @@ const letter: Beat = {
     envelope.sealHalves.forEach((h, i) => {
       const dir = i === 0 ? -1 : 1
       tl.to(h.position, { x: `+=${dir * 0.35}`, y: '-=1.4', z: '+=0.3', duration: 1.0, ease: 'power2.in' }, 0)
-      tl.to(h.rotation, { z: dir * 2.4, y: dir * 1.2, duration: 1.0 }, 0)
+      tl.to(h.rotation, { z: -dir * 1.6, x: 0.5, duration: 1.0, ease: 'power1.in' }, 0)
       tl.to(h.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.4 }, 0.7)
     })
     tl.call(() => audio.sfx.paper(), [], 0.35)
-    tl.to(envelope.flap.rotation, { x: -Math.PI * 0.96, duration: 0.9, ease: 'power2.inOut' }, 0.3)
-    tl.to(envelope.paper.position, { y: 0.62, z: 0.06, duration: 1.0, ease: 'power2.out' }, 1.0)
+    tl.to(envelope.flapShade, { opacity: 0, duration: 0.4 }, 0.3)
+    // nắp lật quá nửa vòng và lùi ra sau lưng thư, để lá thư trượt lên phía trước nó
+    tl.to(envelope.flap.rotation, { x: -Math.PI * 1.04, duration: 0.9, ease: 'power2.inOut' }, 0.3)
+    tl.to(envelope.flap.position, { z: -0.004, duration: 0.3 }, 0.85)
+    tl.to(envelope.paper.position, { y: 0.45, duration: 1.0, ease: 'power2.out' }, 1.15) // đáy thư vẫn nằm trong túi
     tl.add(ctx.rig.zoom(0.86, 1.6), 0.6)
-    tl.call(() => ctx.phase('reading'), [], 1.7)
+    tl.call(() => ctx.phase('reading'), [], 2.0)
   },
 }
 

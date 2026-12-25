@@ -101,12 +101,13 @@ export function foliageMaterial(lobes: number, snowDepth: number, sway?: { amoun
           float turn = (ang * ${lobes.toFixed(1)} + tier - 1.5707963) / 6.2831853;
           float bough = floor(turn + 0.5);
           float x = (turn - bough) * 2.0; // vị trí ngang trong cành, 0 ở giữa
-          float load = 0.5 + 0.5 * fract(sin(mod(bough, ${lobes.toFixed(1)}) * 12.99 + tier * 78.23) * 43758.55);
+          // mỗi cành dày mỏng khác nhau, bằng sóng sin thoải. Đừng dùng fract(sin(..) * 43758): tier là giá trị nội suy,
+          // sai số cực nhỏ của GPU điện thoại bị nhân lên thành nhiễu và lớp tuyết nhấp nháy từng khung.
+          float load = 0.76 + 0.24 * sin(bough * ${((Math.PI * 2 * Math.floor(lobes / 2)) / lobes).toFixed(5)} + tier * 2.1);
           float soft = max(fwidth(edge) * 1.2, 0.014);
-          float lo = 0.045 + 0.01 * sin(x * 9.0 + bough * 2.0);
+          float lo = 0.045 + 0.01 * sin(ang * ${(lobes * 2).toFixed(1)} + tier * 3.0);
           float depth = ${snowDepth.toFixed(3)} * load * (1.0 - 0.85 * x * x);
           float snow = smoothstep(lo - soft, lo + soft, edge) * exp(-pow(max(edge - lo, 0.0) / depth, 2.0) * 1.6);
-          snow *= 0.93 + 0.07 * strand;
           green *= 1.0 - 0.35 * smoothstep(lo - 0.05, lo, edge) * (1.0 - snow); // bóng lớp tuyết hắt xuống mép lá
           float cap = topTier * smoothstep(0.7 - soft, 0.78 + soft, edge + 0.03 * sin(ang * 5.0));
           vec3 snowTint = mix(vec3(0.66, 0.74, 0.95), vec3(0.90, 0.95, 1.0), max(cap, smoothstep(lo, lo + depth * 0.6, edge)));

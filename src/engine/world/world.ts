@@ -5,6 +5,7 @@ import type { QualitySettings } from '../quality'
 import { palette, seeded, setShadows } from '../shared'
 import { createCharacter, type Character } from './characters'
 import { createBurst, createLightWave, createMotes, type Burst, type LightWave, type Motes } from './effects'
+import { createEnvelope, type Envelope } from './envelope'
 import { createEnvironment, type Environment } from './environment'
 import { plantPines } from './forest'
 import { createGarden, type Garden } from './garden'
@@ -12,13 +13,11 @@ import { createGlows, type GlowPoint } from './glows'
 import { layout } from './layout'
 import {
   createCrystalHeart,
-  createEnvelope,
   createGiftBox,
   createPetalBox,
   createSnowGlobe,
   syncPetalEmissive,
   type CrystalHeart,
-  type Envelope,
   type GiftBox,
   type PetalBox,
   type SnowGlobe,

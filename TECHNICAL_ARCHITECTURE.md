@@ -72,11 +72,12 @@ Quầng sáng cộng sáng (`glowSprite(…, behind)`) được đẩy lùi ra s
 - `environment.ts`: sky dome shader (chạng vạng, mây, `uNight` bật sao, trăng và cực quang; có dither chống phân bậc màu), fog, đèn, `focusShadow()` ôm khung bóng sát từng cảnh.
 - `terrain.ts`: mặt đất là một lưới duy nhất, đồi nằm trong lưới. Mọi vật đặt theo `groundHeight()`, cùng hàm dựng lưới, nên không vật nào lơ lửng. Phẳng ở mọi chỗ nhân vật đi (có test). Bóng tiếp xúc cũng ở đây.
 - `snow.ts`: một `THREE.Points` + shader; vị trí tính trên GPU theo thời gian, quấn quanh camera bằng `mod` nên CPU không phải cập nhật mỗi frame.
-- `garden.ts`: ghép các phần `foliage.ts` (hình tầng lá + shader lá và tuyết), `forest.ts` (rừng instanced), `village.ts` (nhà, khói, ghế, đèn lồng), `flora.ts` (hoa mỗi luống một InstancedMesh, cây hồng), `glows.ts` (mọi quầng sáng trong một lần vẽ); cùng sao trôi, đom đóm, tia sáng.
+- `garden.ts`: ghép các phần `foliage.ts` (hình tầng lá + shader lá và tuyết), `forest.ts` (rừng instanced), `village.ts` (nhà, khói, ghế, đèn lồng), `flora.ts` (hoa mỗi luống một InstancedMesh; cây anh đào rủ: một vòm liền phủ hoa năm cánh instanced, dây hoa đung đưa, sáng tối tính theo cả vòm), `glows.ts` (mọi quầng sáng trong một lần vẽ); cùng sao trôi, đom đóm, tia sáng.
 - `tree.ts`: cây thông lớn, đèn dây bằng shader instanced (`uLit` để bật đèn tuần tự), quả châu, ngôi sao.
 - `characters.ts`: gấu và thỏ dựng procedural (rig bằng pivot), animator procedural (thở, chớp mắt, đi, vẫy tay, nhảy, nhìn, đưa tim).
 - `giftBox.ts`: hộp quà mở đầu có nắp (nơ lỏng → rung → bật nắp); hộp pha lê có 4 vách mở ra như cánh hoa.
-- `envelope.ts`, `crystalHeart.ts`, `effects.ts` (burst/pháo hoa dùng chung shader, sóng sáng, hạt hình tim, glow sprite).
+- `envelope.ts`: phong thư nhiều lớp (lưng + lót, lá thư, túi trước, nắp, sáp). Nếp gấp, bóng và viền vàng vẽ vào texture; mỗi lớp một độ sâu riêng (hằng số `Z`), vì hai mặt trùng độ sâu sẽ nháy. Khi mở, nắp lật ra sau lưng thư rồi lá thư mới trượt lên.
+- `props.ts` (trái tim pha lê), `effects.ts` (burst/pháo hoa dùng chung shader, sóng sáng, hạt hình tim, glow sprite).
 
 ### Độ mềm hình ảnh (vòng 3)
 - Hình khối mượt: thông nhỏ 28 cạnh, đá lát là cuội dẹt (sphere ép), cột đèn 12 cạnh màu taupe ấm thay vì sắt đậm.
@@ -91,6 +92,7 @@ Quầng sáng cộng sáng (`glowSprite(…, behind)`) được đẩy lùi ra s
 ### Nâng cấp hình ảnh và hiệu năng (vòng 8)
 - **Gộp vẽ:** `mergeParts()` nướng màu và vị trí vào đỉnh, nên một ngôi nhà hay một nhân vật chỉ còn vài lần vẽ. Số hình học giảm từ 215 xuống 139.
 - **Tuyết trên cây** là lớp bột tan dần vào lá, có bóng xanh ở mép. Đừng cho nó viền sắc: mảng trắng viền sắc trùng màu nền trông như lỗ thủng trên cây.
+- **Không dùng `fract(sin(x) * 43758)` với giá trị nội suy** (varying) trong shader. Sai số cỡ 1 ulp của GPU điện thoại bị nhân lên thành nhiễu đổi theo từng khung: lớp tuyết trên cây từng nhấp nháy vì vậy, trong khi GPU máy tính không lộ lỗi. Chỉ băm trên số nguyên (`floor`), hoặc dùng sóng sin thoải.
 - **Trái tim pha lê** khúc xạ bằng cách tự đọc env map trong shader, nên không gặp mảng đen của `transmission`. r187 dùng cube PMREM (`ENVMAP_TYPE_PMREM`), không còn `textureCubeUV`.
 - **Tương tác:** rê chuột vào hộp quà, phong thư, trái tim thì chúng nhấc nhẹ; chạm Gấu hoặc Thỏ thì hai bạn phản ứng; chạm chỗ khác thì có bụi sáng.
 - **Không dùng** AO, DoF, motion blur, film grain dạng hậu kỳ: GPU tích hợp không gánh nổi. Thay bằng bóng tiếp xúc, bóng giữa các tầng lá, dither và vignette CSS.

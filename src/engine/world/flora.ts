@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { QualitySettings } from '../quality'
-import { applySway, auraSprite, mergeParts, palette, seeded, setShadows, type Part } from '../shared'
+import { applySway, auraSprite, mergeParts, palette, seeded, setShadows, sharedTime, type Part } from '../shared'
 import { GLOW_TREE, layout } from './layout'
 import { groundHeight } from './terrain'
 
@@ -87,64 +87,172 @@ export interface GlowTree {
   update(t: number): void
 }
 
-const BLOBS = [
-  [0, 3.3, 0, 1.4],
-  [1.15, 2.9, 0.3, 0.95],
-  [-1.05, 3.0, -0.2, 1.05],
-  [0.3, 3.0, 1.0, 0.9],
-  [-0.3, 3.95, -0.4, 0.95],
-  [0.2, 2.8, -1.0, 0.85],
-  [0.75, 3.7, 0.35, 0.8],
-]
+/** Tán ô liền khối: bán kính ngang, chiều cao vòm, độ cao tâm. */
+const CROWN = { r: 2.05, h: 1.55, y: 3.15 }
 
+/** Điểm trên mặt tán theo hướng `d` (đơn vị). Vành hơi lượn, mặt dưới gần phẳng. */
+function onCrown(d: THREE.Vector3, k = 1) {
+  const a = Math.atan2(d.z, d.x)
+  const r = CROWN.r * (1 + 0.06 * Math.sin(a * 3 + 0.6) + 0.04 * Math.sin(a * 5 + 2)) * k
+  const lift = 1 + 0.07 * Math.sin(a * 2 + 1) * (1 - Math.abs(d.y)) // vai tán bên cao bên thấp
+  return new THREE.Vector3(d.x * r, CROWN.y + d.y * CROWN.h * lift * (d.y > 0 ? k : 0.3), d.z * r)
+}
+
+/** Cành cong, thuôn dần về ngọn. */
+function limbGeometry(points: [number, number, number][], r0: number, r1: number) {
+  const rings = 12
+  const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)))
+  const g = new THREE.TubeGeometry(curve, rings, 1, 10)
+  const pos = g.attributes.position
+  const v = new THREE.Vector3()
+  for (let i = 0; i < pos.count; i++) {
+    const t = Math.floor(i / 11) / rings
+    const c = curve.getPointAt(t)
+    v.fromBufferAttribute(pos, i).sub(c).multiplyScalar(THREE.MathUtils.lerp(r0, r1, t)).add(c)
+    pos.setXYZ(i, v.x, v.y, v.z)
+  }
+  return g
+}
+
+/** Hoa anh đào: năm cánh mỏng, đầu cánh khuyết nhẹ, nhuỵ vàng. Nằm trong mặt phẳng XZ, ngửa lên +y. */
+function blossomGeometry() {
+  const base = new THREE.Color('#F4A6C0')
+  const mid = new THREE.Color('#FFECF2')
+  const tip = new THREE.Color('#FFFFFF')
+  const heart = new THREE.Color('#F3C27E')
+  const V: [number, number, number, THREE.Color][] = [
+    [0, 0, 0.012, base],
+    [-0.07, 0.022, 0.1, mid],
+    [0.07, 0.022, 0.1, mid],
+    [-0.046, 0.05, 0.178, tip],
+    [0.046, 0.05, 0.178, tip],
+    [0, 0.044, 0.158, tip],
+  ]
+  const faces = [0, 2, 1, 1, 2, 5, 1, 5, 3, 2, 4, 5]
+  const pos: number[] = []
+  const col: number[] = []
+  const turn = (x: number, y: number, z: number, a: number) => pos.push(x * Math.cos(a) + z * Math.sin(a), y, z * Math.cos(a) - x * Math.sin(a))
+  for (let p = 0; p < 5; p++) {
+    const a = (p / 5) * Math.PI * 2
+    for (const f of faces) {
+      const [x, y, z, c] = V[f]
+      turn(x, y, z, a)
+      col.push(c.r, c.g, c.b)
+    }
+    turn(0, 0.03, 0, a)
+    turn(0.02, 0.022, 0.026, a)
+    turn(-0.02, 0.022, 0.026, a)
+    for (let k = 0; k < 3; k++) col.push(heart.r, heart.g, heart.b)
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
+  g.computeVertexNormals()
+  return g
+}
+
+/** Cây anh đào rủ: tán ô mềm phủ hoa năm cánh, quanh vành buông những dây hoa đung đưa. */
 export function createGlowTree(q: QualitySettings): GlowTree {
   const group = new THREE.Group()
   const rand = seeded(44)
-  const limb = (r0: number, r1: number, h: number) => new THREE.CylinderGeometry(r1, r0, h, 14, 1, true).translate(0, h / 2, 0)
-  const bark = '#A98070'
+  const bark = '#7E6257'
   const trunk = new THREE.Mesh(
     mergeParts([
-      { geo: limb(0.4, 0.22, 1.7), color: bark },
-      { geo: limb(0.22, 0.12, 1.5), color: bark, pos: [0, 1.6, 0], rot: [0, 0, -0.5] },
-      { geo: limb(0.22, 0.12, 1.5), color: bark, pos: [0, 1.6, 0], rot: [0.1, 0, 0.5] },
-      { geo: limb(0.2, 0.1, 1.5), color: bark, pos: [0, 1.6, 0], rot: [0.45, 0, 0] },
+      { geo: limbGeometry([[0.1, -0.1, 0], [-0.08, 0.7, 0.04], [0.06, 1.5, 0], [0, 2.4, 0]], 0.34, 0.2), color: bark },
+      ...[0.3, 1.5, 2.7, 3.9, 5.2].map((a, i) => {
+        const [c, s, y] = [Math.cos(a), Math.sin(a), 1.75 + (i % 3) * 0.14]
+        return { geo: limbGeometry([[0, y, 0], [c * 0.42, y + 0.6, s * 0.42], [c * 0.9, y + 1.15, s * 0.9], [c * 1.2, y + 1.7, s * 1.2]], 0.15, 0.06), color: bark }
+      }),
     ]),
     new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }),
   )
 
-  // tán: vài khối mềm làm nền, phủ hàng trăm chùm hoa nhỏ nhiều sắc hồng để mép tán bông xốp
-  const canopyMat = new THREE.MeshStandardMaterial({ color: '#F4B3C8', emissive: '#EE8FAE', emissiveIntensity: 0.5, roughness: 0.7 })
-  const core = new THREE.Mesh(
-    mergeParts(BLOBS.map(([x, y, z, r]) => ({ geo: new THREE.SphereGeometry(r * 0.92, 24, 16), color: '#fff', pos: [x, y, z] as [number, number, number] }))),
-    canopyMat,
-  )
-  const count = q.tier === 'low' ? 300 : 760
-  const puffMat = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#F59AB8', emissiveIntensity: 0.5, roughness: 0.65 })
-  puffMat.onBeforeCompile = (shader) => applySway(shader, 0.05, 1.1)
-  const puffs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.15, 10, 7), puffMat, count)
-  const tints = ['#FFDCE6', '#FCC3D4', '#F8AFC6', '#FFEDF2', '#FACFE2'].map((c) => new THREE.Color(c))
-  const shade = new THREE.Color('#D9779A')
-  const tint = new THREE.Color()
-  const dir = new THREE.Vector3()
-  const pos = new THREE.Vector3()
-  const m = new THREE.Matrix4()
-  for (let i = 0; i < count; ) {
-    const [bx, by, bz, r] = BLOBS[i % BLOBS.length]
-    dir.set(rand() * 2 - 1, rand() * 2 - 1, rand() * 2 - 1)
-    if (dir.lengthSq() > 1 || dir.lengthSq() < 0.05) continue
-    pos.set(bx, by, bz).addScaledVector(dir.normalize(), r * (0.88 + rand() * 0.16))
-    const s = 0.65 + rand() * 0.85
-    puffs.setMatrixAt(i, m.makeScale(s, s * 0.85, s).setPosition(pos))
-    // mặt dưới tán ngả hồng đậm: cả tán có khối thay vì một mảng màu
-    tint.copy(tints[Math.floor(rand() * tints.length)]).lerp(shade, THREE.MathUtils.clamp(0.35 - dir.y * 0.45, 0, 0.7))
-    puffs.setColorAt(i, tint)
-    i++
+  // Nền tán: một vòm liền màu hồng đậm hơn hoa, chỉ lộ ra ở khe giữa các bông
+  const crown = new THREE.SphereGeometry(1, 40, 24)
+  const cp = crown.attributes.position
+  const v = new THREE.Vector3()
+  for (let i = 0; i < cp.count; i++) {
+    const p = onCrown(v.fromBufferAttribute(cp, i), 0.95)
+    cp.setXYZ(i, p.x, p.y, p.z)
   }
+  const canopyMat = new THREE.MeshStandardMaterial({ color: '#F7C3D4', emissive: '#EE9DB8', emissiveIntensity: 0.5, roughness: 0.8 })
+  const core = new THREE.Mesh(crown, canopyMat)
+
+  const spots: { pos: THREE.Vector3; face: THREE.Vector3; size: number; sway: number; phase: number; deep: number }[] = []
+  const low = q.tier === 'low'
+  const golden = Math.PI * (3 - Math.sqrt(5))
+  const onDome = low ? 520 : 1150
+  for (let i = 0; i < onDome; i++) {
+    // rải đều kiểu hoa hướng dương từ đỉnh vòm xuống quá vành một chút
+    const y = 1 - ((i + 0.5) / onDome) * 1.3
+    const s = Math.sqrt(1 - y * y)
+    const a = i * golden + rand() * 0.25
+    const d = new THREE.Vector3(Math.cos(a) * s, y, Math.sin(a) * s)
+    const face = d.clone().add(new THREE.Vector3(rand() - 0.5, rand() * 0.5, rand() - 0.5).multiplyScalar(0.9))
+    spots.push({ pos: onCrown(d, 0.97 + rand() * 0.09), face, size: (low ? 1.35 : 1) * (0.85 + rand() * 0.5), sway: 0.012, phase: a, deep: 0.45 - y * 0.55 })
+  }
+  const strands = low ? 26 : 52
+  for (let i = 0; i < strands; i++) {
+    const a = (i / strands) * Math.PI * 2 + rand() * 0.1
+    const out = new THREE.Vector3(Math.cos(a), 0, Math.sin(a))
+    const from = onCrown(out, 0.72 + (i % 4) * 0.085)
+    const length = 0.55 + rand() * rand() * 1.7
+    const n = Math.round(length / 0.115)
+    const phase = rand() * 6.28
+    for (let k = 0; k < n; k++) {
+      const t = k / n
+      const pos = from.clone().addScaledVector(out, 0.22 * (1 - Math.exp(-3 * t)))
+      pos.y -= t * length + 0.05
+      const face = out.clone().add(new THREE.Vector3(rand() - 0.5, rand() * 0.6, rand() - 0.5).multiplyScalar(1.3))
+      spots.push({ pos, face, size: THREE.MathUtils.lerp(0.95, 0.5, t) * (0.9 + rand() * 0.2), sway: 0.02 + t * t * 0.16 * length, phase, deep: 0.45 - t * 0.35 })
+    }
+  }
+
+  const petalMat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: '#F59AB8', emissiveIntensity: 0.3, roughness: 0.75 })
+  petalMat.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = sharedTime
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uTime; attribute vec2 aSway;')
+      .replace(
+        '#include <beginnormal_vertex>',
+        `#include <beginnormal_vertex>
+        // sáng tối theo cả vòm tán chứ không theo từng cánh: nhìn xa là một khối mềm, lại gần mới thấy bông
+        mat3 bloom = mat3(instanceMatrix);
+        vec3 root = instanceMatrix[3].xyz;
+        vec3 dome = normalize(vec3(root.x, (root.y - ${CROWN.y.toFixed(2)}) * 0.7 + 0.5, root.z));
+        objectNormal = normalize(mix(normalize(bloom * objectNormal), dome, 0.8)) * bloom;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        vec3 wind = vec3(sin(uTime * 0.9 + aSway.y), 0.0, cos(uTime * 0.7 + aSway.y * 1.3)) * aSway.x;
+        transformed += (wind * bloom) / dot(bloom[0], bloom[0]);`,
+      )
+    // cánh mỏng nhìn từ mặt nào cũng sáng như nhau
+    shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);')
+  }
+  const blossom = blossomGeometry()
+  const petals = new THREE.InstancedMesh(blossom, petalMat, spots.length)
+  const sway = new Float32Array(spots.length * 2)
+  const tints = ['#FFF0F4', '#FFE4EC', '#FFD9E5', '#FFF8F9'].map((c) => new THREE.Color(c))
+  const shade = new THREE.Color('#F3AEC6')
+  const tint = new THREE.Color()
+  const up = new THREE.Vector3(0, 1, 0)
+  const m = new THREE.Matrix4()
+  const quat = new THREE.Quaternion()
+  const spin = new THREE.Quaternion()
+  spots.forEach((o, i) => {
+    quat.setFromUnitVectors(up, o.face.normalize()).multiply(spin.setFromAxisAngle(up, rand() * 6.28))
+    petals.setMatrixAt(i, m.compose(o.pos, quat, v.setScalar(o.size)))
+    petals.setColorAt(i, tint.copy(tints[Math.floor(rand() * tints.length)]).lerp(shade, THREE.MathUtils.clamp(o.deep, 0, 0.7)))
+    sway.set([o.sway, o.phase], i * 2)
+  })
+  blossom.setAttribute('aSway', new THREE.InstancedBufferAttribute(sway, 2))
   const aura = auraSprite('#FFB9CF', 9.5, 0.5, 1.5)
   aura.position.y = 3.2
-  group.add(trunk, core, puffs, aura)
+  group.add(trunk, core, petals, aura)
   setShadows(group, q, true, false)
-  puffs.castShadow = false // khối nền đã đủ bóng
+  petals.castShadow = false // vòm nền đã đủ bóng
   const light = new THREE.PointLight('#FFB3C8', 14, 12, 1.4)
   light.position.set(0, 3, 1.5)
   group.add(light)
@@ -157,7 +265,7 @@ export function createGlowTree(q: QualitySettings): GlowTree {
     update(t) {
       const breathe = glow.value * (0.85 + 0.15 * Math.sin(t * 1.3))
       canopyMat.emissiveIntensity = 0.12 + breathe * 0.55
-      puffMat.emissiveIntensity = 0.06 + breathe * 0.42
+      petalMat.emissiveIntensity = 0.04 + breathe * 0.26
       aura.material.opacity = 0.1 + glow.value * 0.4
       light.intensity = 4 + glow.value * 16
     },

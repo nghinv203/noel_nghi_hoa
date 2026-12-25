@@ -1,6 +1,6 @@
 {
   "schemaVersion": "uizze.visual-evidence.v1",
-  "scope": "A Christmas Garden for Hoa — round 8: visual, interaction, performance and responsive upgrade",
+  "scope": "A Christmas Garden for Hoa — round 10: snow flicker fix, weeping cherry tree, rebuilt envelope",
   "platform": "web",
   "sources": [
     {
@@ -73,7 +73,7 @@
     },
     {
       "path": "../src/engine/beats.ts",
-      "sha256": "eaad5c6d81c2162abf7d354431f1612752402c2da395fd66be44862afafd18c5"
+      "sha256": "baec13945e5c96377b0c47ccfb1bd351a903f71582bc556130353b4a564a58ea"
     },
     {
       "path": "../src/engine/experience.ts",
@@ -100,16 +100,20 @@
       "sha256": "70aaff4627239634e884071735a9f06115f16c2dbc101d71e4b5d9bc57c814a4"
     },
     {
+      "path": "../src/engine/world/envelope.ts",
+      "sha256": "e0159eedd6644d7b84f911aa9c3360b9411e47d146557baa5107e6514a1fefca"
+    },
+    {
       "path": "../src/engine/world/environment.ts",
       "sha256": "958b5581c430d2923dd30ac3f961cec56ee91d5c2ac837f371d616de537d02b9"
     },
     {
       "path": "../src/engine/world/flora.ts",
-      "sha256": "b4cb23cb2d20149dfafd7fd209b83c589411ea855afc8224c0bfbcfe94aa8d28"
+      "sha256": "19d3902d47ae23ec606d84cf67e95523ea04bd648ee1cfae3c47255342b07443"
     },
     {
       "path": "../src/engine/world/foliage.ts",
-      "sha256": "74756006b365770045d34ec63689a59984acd9978881b3ff42422d5318cbcd2f"
+      "sha256": "d20f7423fe33cb46a3e0ff6f4c56db288d276f97027f2c604dd4b30cce20e1bf"
     },
     {
       "path": "../src/engine/world/forest.ts",
@@ -129,7 +133,7 @@
     },
     {
       "path": "../src/engine/world/props.ts",
-      "sha256": "19b2f82bf14d995f8127fc65153aeaf76e1f248e9a7f40d0a6005b42014f72e4"
+      "sha256": "961940f08d9eb64ff54d90b3ec6f21e9ddd406f98ec9059e5bab882edb059dfc"
     },
     {
       "path": "../src/engine/world/snow.ts",
@@ -149,7 +153,7 @@
     },
     {
       "path": "../src/engine/world/world.ts",
-      "sha256": "1f95e1a22c619868bb95f27882e64f079b365bc0b220b64ac62a8fb5b117994f"
+      "sha256": "b14530d398421a35c0050563a8dc169db7b37394a8f18486353dc1709ec39b5d"
     },
     {
       "path": "../src/main.ts",
@@ -192,6 +196,10 @@
     },
     {
       "id": "u-m-letter",
+      "kind": "visual"
+    },
+    {
+      "id": "u-m-letter-open",
       "kind": "visual"
     },
     {
@@ -259,7 +267,7 @@
         {
           "path": "final/u-before-after.png",
           "kind": "image",
-          "sha256": "d959fe52788fc6238432efe043c4ec7d502efbe5bcd6ded74fc792e45130437f"
+          "sha256": "f2654dd974992345d1661872294bf9e5836d0645863b6cefd1265454da0d548f"
         }
       ]
     },
@@ -278,7 +286,7 @@
         {
           "path": "final/u-m-gift.png",
           "kind": "image",
-          "sha256": "caf03d39f9b34f21937a97ff72f2525a8e8a1a0d9a3a576b9e501486f7963bdd"
+          "sha256": "60ca0b2f4bcf9e19e5612ea3b8759092be7dcc74961d336826828063bd2ab4f6"
         }
       ]
     },
@@ -297,7 +305,7 @@
         {
           "path": "final/u-m-garden.png",
           "kind": "image",
-          "sha256": "ec533e89cb5bf0f74541285d0590fa997d028eb73313be5c3d56621422bfb8c3"
+          "sha256": "b1788da4063ed68399ec037eb86dae0dae899478fef3057c185d5fa6233ff1d0"
         }
       ]
     },
@@ -316,7 +324,7 @@
         {
           "path": "final/u-m-hearts.png",
           "kind": "image",
-          "sha256": "1c5883b6af2c67acc4f724e44f0c177342012d303658555a4b115eb014d6b6c7"
+          "sha256": "09f869bae4395b795c2f20f4f3b796c039c51feab5860d8f46932cd402df3e39"
         }
       ]
     },
@@ -330,12 +338,12 @@
         "width": 780,
         "height": 1688
       },
-      "observed": "Blossom tree full, small heart between the two.",
+      "observed": "Weeping cherry with five-petal blossoms, no round lumps; small heart between the two.",
       "artifacts": [
         {
           "path": "final/u-m-confession.png",
           "kind": "image",
-          "sha256": "2e48727efcf97696b3eb5f4bae8f84f6215f589ab3a69155d49e72b0c893f737"
+          "sha256": "4741fb54590bb3fde6340775d975365cf14e6341453236a024086c145fbcb7f5"
         }
       ]
     },
@@ -354,7 +362,26 @@
         {
           "path": "final/u-m-letter.png",
           "kind": "image",
-          "sha256": "f58bbe421e6aa27a0c26e420a9661338827eeda349908fe79b4b4a04337f1737"
+          "sha256": "14ea2de6575cb926ce37f0b25ac200bcfbd567c8e2ab909c3890490b4efa0d14"
+        }
+      ]
+    },
+    {
+      "id": "u-m-letter-open",
+      "status": "pass",
+      "state": "Letter while opening, phone",
+      "environment": {
+        "kind": "browser",
+        "name": "Chromium (agent-browser, headless, ANGLE Intel Iris Xe)",
+        "width": 780,
+        "height": 1688
+      },
+      "observed": "Flap folded behind, letter rising from inside the pocket.",
+      "artifacts": [
+        {
+          "path": "final/u-m-letter-open.png",
+          "kind": "image",
+          "sha256": "855d561e86603bcb49464fb84fd1a29527b743166455a2f0ccdb664d41b55d37"
         }
       ]
     },
@@ -373,7 +400,7 @@
         {
           "path": "final/u-m-crystal.png",
           "kind": "image",
-          "sha256": "b6fcabb6829e2351970fc40f46cfbaa4d9756b7416db6a0f05f65d1ff6abfc74"
+          "sha256": "573d3db64b440c76803013a7cc3b8479370af63da3ac00a3de4910e04acb9f44"
         }
       ]
     },
@@ -392,7 +419,7 @@
         {
           "path": "final/u-m-finale.png",
           "kind": "image",
-          "sha256": "d7b0dab8c49aa8f8a2763523c93468582c10d27f3c25cfff245ccb18bcccf127"
+          "sha256": "5576e87228ea232b39b237c9d949c97ca23b990e0b7848cf7da9509122dcbc40"
         }
       ]
     },
@@ -411,7 +438,7 @@
         {
           "path": "final/u-d-garden.png",
           "kind": "image",
-          "sha256": "0479127b9630ade467a91d49279246cbe581eda9f45b93d200e1721a33d71799"
+          "sha256": "d30bd14a3e8d1924c14750bbe6f0cef1f0c8b305f9d5ad06369565f12e358bac"
         }
       ]
     },
@@ -430,7 +457,7 @@
         {
           "path": "final/u-d-finale.png",
           "kind": "image",
-          "sha256": "0522c9d274a8da67d46382faa8935f9e21260457f0ce097a5ea455596aaee249"
+          "sha256": "f2cc85427f9d62a09afbaed1befc834ca4eb22b140826b00e537b27ae10c5d49"
         }
       ]
     },
@@ -506,7 +533,7 @@
         {
           "path": "final/u-t-finale.png",
           "kind": "image",
-          "sha256": "246e0113b8cf4c296933e4afbe71d108cfbd1d367287774d45899fd19d7cb553"
+          "sha256": "71e836e9258275f2291e33717a04f64e62799f1cb3211140ca1f70e18681aaea"
         }
       ]
     },
@@ -525,7 +552,7 @@
         {
           "path": "final/u-low-finale.png",
           "kind": "image",
-          "sha256": "769f13046fa83fb1dd2306abd52e9679283d8446983bbfce49cf8843687cbb9b"
+          "sha256": "449b6bd4279389a274e50919d9d74c600382bbf1c2d65d87c74f17097bef3d79"
         }
       ]
     },
@@ -544,7 +571,7 @@
         {
           "path": "final/u-hi-finale.png",
           "kind": "image",
-          "sha256": "73b4b5570938a2baa835d9fcf3d5775688d6cee0daa68fe5813a0ad33ef4deff"
+          "sha256": "5d62ceece27161838e2ba74ef1b78f6b41de4a7ec143671ab5d7daa8d98a6b8a"
         }
       ]
     },
@@ -590,6 +617,8 @@
   "unresolved": [
     "Frame timing measured on a laptop (Intel Iris Xe, headless), not on a real phone",
     "High tier only seen on an integrated GPU, where it lowers its own quality",
-    "Music was not listened to in this round"
+    "Music was not listened to in this round",
+    "Snow flicker reproduced by simulating mobile interpolation error, not on the phone itself",
+    "Rotated-phone, reduced-motion and 2D captures predate the cherry tree change"
   ]
 }

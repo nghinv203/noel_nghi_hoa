@@ -9,7 +9,7 @@ Nguyên tắc: không ảnh thật, không model tải về, không nhạc thư�
 | Hộp quà, phong thư, sáp, trái tim pha lê | Procedural (RoundedBox, Shape + Extrude) | Trái tim: vỏ MeshPhysicalMaterial trong mờ + iridescence (không transmission, xem TECHNICAL_ARCHITECTURE) |
 | Quả cầu tuyết mở đầu (vòm kính, đế sơn mài, vòng đèn hạt) | Procedural (Sphere cắt đáy + shader fresnel, Cylinder, sprite) | Kính giả bằng fresnel + vệt phản chiếu, không khúc xạ |
 | Tuyết, đom đóm, pháo hoa, hạt tim, sóng sáng | Shader GLSL tự viết | Không dùng texture ngoài |
-| Texture glow / tim / tuyết mặt đất | Tạo lúc chạy | Không có file ảnh nào nên không cần nén KTX2 |
+| Texture glow / tim / tuyết mặt đất / giấy phong thư | Tạo lúc chạy | Không có file ảnh nào nên không cần nén KTX2 |
 | Trời | Shader gradient | — |
 | Font | @fontsource: Cormorant Garamond, Be Vietnam Pro, Dancing Script | SIL Open Font License 1.1; tự host, có subset tiếng Việt |
 | Nhạc nền | Bản violin tự sáng tác (`src/audio/violinScore.ts`), âm sắc dây kéo cung tổng hợp bằng Web Audio (răng cưa + lọc + vibrato) | Tác phẩm gốc, không cần file mẫu, không cần ghi công |
